@@ -3426,14 +3426,7 @@ class OP_FinalFBXExport(Operator,ExportHelper):
         option_box.label(text="预处理", icon='MODIFIER')
         option_col = option_box.column(align=True, heading="")
         option_col.prop(self, "triangulateMeshes")
-        if self.triangulateMeshes:
-            info = option_col.row()
-            info.enabled = False
-            info.label(
-                text="blender预览时遇到三角化不一致时，可添加同样设置的 Triangulate 修改器对齐",
-                icon='INFO',
-            )
-        else:
+        if not self.triangulateMeshes:
             info = option_col.row()
             info.label(text="关闭三角化可能导致切线导出不完整", icon='INFO')
         option_col.prop(self, "cleanWeights")
