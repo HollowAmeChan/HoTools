@@ -1,4 +1,4 @@
-"""Preserve grouping Empty frames through HoFBX correction and undo.
+"""Preserve socket frames and rebase grouping axes through HoFBX and undo.
 
 Run in Blender with --background --factory-startup --python-exit-code 1.
 The expected frame/geometry comes from the authored REST scene, independently
@@ -7,6 +7,7 @@ of exporter correction and FBX import. Only disposable scenes are created.
 
 import json
 import sys
+from math import pi
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -108,7 +109,11 @@ def run_case(directory, parent_type, fix):
         generateMCHBones=False, applyArmaturePose=False, fixObjectTransform=fix,
         applyExportConstraints=False) == {"FINISHED"}
     writer, restored = OBSERVED[label], snapshot()
-    frame_error = matrix_error(writer["emptyWorld"], expected["emptyWorld"])
+    expected_frame = expected["emptyWorld"]
+    if fix and parent_type == "OBJECT":
+        world = Matrix([expected_frame[i:i + 4] for i in range(0, 16, 4)])
+        expected_frame = flat(world @ Matrix.Rotation(pi / 2, 4, "X"))
+    frame_error = matrix_error(writer["emptyWorld"], expected_frame)
     geometry_error = point_error(writer["meshPoints"], expected["meshPoints"])
     assert frame_error < TOLERANCE, (label, "Empty world frame changed", frame_error)
     assert geometry_error < TOLERANCE, (label, "writer geometry changed", geometry_error)

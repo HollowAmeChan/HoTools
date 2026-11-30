@@ -214,8 +214,7 @@ class FBXExporter:
         bpy.ops.object.transform_apply(location = False, rotation = True, scale = False)
     @staticmethod
     def fix_object(ob):
-        # Empty has no geometry to absorb an applied rotation. Preserve its
-        # grouping/socket frame (including bone parenting), then visit children.
+        # Empty frames are handled after the geometry and armatures are corrected.
         if ob.type != "EMPTY" and ob.name in bpy.context.view_layer.objects:
 
             # Reset parent's inverse so we can work with local transform directly
@@ -244,6 +243,27 @@ class FBXExporter:
         # Children may be in the current view layer even if their parent isn't.
         for child in ob.children:
             FBXExporter.fix_object(child)
+
+    @staticmethod
+    def export_grouping_empties(selection):
+        exported = {obj for obj in selection if FBXExporter.object_is_alive(obj)
+                    and obj.type in FBXExporter.EXPORT_OBJECT_TYPES}
+        return [obj for obj in selection if obj in exported and obj.type == "EMPTY"
+                and obj.instance_type == "NONE" and obj.parent_type == "OBJECT"
+                and not obj.animation_data and not obj.constraints and obj.is_editable
+                and any(child in exported for child in obj.children)
+                and all(child.is_editable for child in obj.children)]
+
+    @staticmethod
+    def rebase_grouping_empties(groups):
+        correction = mathutils.Matrix.Rotation(math.radians(90.0), 4, 'X')
+        inverse = correction.transposed()
+        for group in groups:
+            # Give the group the same exported axes as its corrected parent and meshes.
+            # The inverse on each child cancels the change in its effective parent frame.
+            group.matrix_basis = group.matrix_basis @ correction
+            for child in group.children:
+                child.matrix_parent_inverse = inverse @ child.matrix_parent_inverse
 
     @staticmethod
     def object_is_alive(ob) -> bool:
@@ -3223,6 +3243,9 @@ class OP_FinalFBXExport(Operator,ExportHelper):
                 )
                 exported_json.append(manifest_path)
 
+            # Identify grouping nodes while authored socket constraints are still present.
+            grouping_empties = FBXExporter.export_grouping_empties(selection) if self.fixObjectTransform else ()
+
             # 约束处理：开关「应用约束」决定语义（默认关 = 删除）。
             # 与应用骨架姿态是同一件事的两面（都是“当前求值状态要不要固化”），所以在应用姿态
             # 那一步就已经按开关静音过约束了；这里是“删除语义”下的真正删除。
@@ -3257,6 +3280,7 @@ class OP_FinalFBXExport(Operator,ExportHelper):
                 for ob in root_objects:
                     if FBXExporter.object_is_alive(ob):
                         FBXExporter.fix_object(ob)
+                FBXExporter.rebase_grouping_empties(grouping_empties)
 
             # 刷新场景防止变换没有应用
             bpy.context.view_layer.update()
