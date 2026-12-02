@@ -1,7 +1,7 @@
 import bpy
 from bpy.types import Panel
 
-from . import BoneCollectionExporter, FbxExporter, HoCameraExport, StlExporter
+from . import HumanoidAnimationExporter, BoneCollectionExporter, FbxExporter, HoCameraExport, StlExporter
 
 
 def reg_props():
@@ -17,6 +17,7 @@ cls = []
 
 def register():
     FbxExporter.register()
+    HumanoidAnimationExporter.register()
     StlExporter.register()
     HoCameraExport.register()
     BoneCollectionExporter.register()
@@ -30,6 +31,7 @@ def unregister():
     BoneCollectionExporter.unregister()
     HoCameraExport.unregister()
     StlExporter.unregister()
+    HumanoidAnimationExporter.unregister()
     FbxExporter.unregister()
 
     for i in cls:

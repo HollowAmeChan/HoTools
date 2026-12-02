@@ -430,6 +430,7 @@ def _draw_object_export_panel(layout: LayoutBuilder, context):
 
     row = col.row(align=True)
     row.operator("wm.obj_export",text="OBJ导出",icon="EXPORT",)
+    row.operator("ho.export_humanoid_animation", icon="ACTION")
 
     row = col.row(align=True)
     row.operator("wm.stl_export",text="STL导出",icon="EXPORT",)

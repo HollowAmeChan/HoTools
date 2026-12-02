@@ -15,6 +15,19 @@
 - `upstream.json`、[UPSTREAM.md](UPSTREAM.md)：来源、差异和版本迁移步骤。
 - [VALIDATION.md](VALIDATION.md)：回归范围、真实模型与 Unity 导入验证。
 
+## HoFBX-Anim-Humannoid
+
+选择主骨架、它的 ARP 控制器或由它蒙皮的网格，在「文件 → 导出」选择「HoFBX-Anim-Humannoid」。
+默认取主骨架、ARP 和形态键动作的帧区间，采样场景求值结果，生成一个 FBX 动画片段。
+「导出形态键动画」会带上同一骨架下有形态键动作的网格，用于保留表情权重曲线和网格路径。
+需要固定镜头范围时可启用手动帧范围。
+
+Unity 的动画 FBX 使用 Rig → Humanoid → Copy From Other Avatar，Source 指向主模型
+已经配置好的 Avatar。T-Pose 继续作为 Avatar 标定。动画用主骨架和表情的现有绑定，
+FBX 中的网格仅用于导入动画，角色实例继续使用模型 HoFBX 导出的资产。
+带有叶骨、MCH 或其它层级修改的模型需要核对 Avatar 骨骼路径及表情曲线绑定。
+Unity 将人型骨骼转换为肌肉曲线，形态键权重仍用 SkinnedMeshRenderer 的属性曲线。
+
 ## 始终执行的隐式清理
 
 所有 HoFBX 导出都会在内存数据树构建完成、压缩线程退出后，写文件之前执行清理。
