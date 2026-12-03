@@ -54,7 +54,7 @@ def shape_key_listener(scene):
     global LISTENER_CACHE
 
     active_obj = bpy.context.object
-    if not active_obj or not active_obj.data.shape_keys:
+    if not active_obj or active_obj.type != 'MESH' or not active_obj.data.shape_keys:
         return
     active_sk = active_obj.active_shape_key
     if not active_sk:

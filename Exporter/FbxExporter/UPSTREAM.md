@@ -37,6 +37,12 @@ if ob_obj.parent and ob_obj.parent.type == 'EMPTY' and ob_obj.has_valid_parent(o
 保留 Empty 分组后，Mesh→Empty 连接仍存在，世界矩阵若再当局部矩阵导出会重复应用父变换。
 此补丁仅覆盖实际保留的 Empty 父节点；Skin／Cluster 仍使用显式的全局绑定矩阵。
 
+动画导出器另有一个受控的骨骼基准补丁。它可将动画 FBX 的骨骼 Model 节点写成 Rest Pose，
+动画采样仍按当前 Pose 逐帧计算。可选的第 0 帧 Rest Pose 仅增加一个开场采样，
+把原动画帧整体后移一帧。按 Unity Humanoid 的导入约定，除 Hips 外的人型映射骨不写位置动画曲线，
+以免 Unity 丢弃位移曲线并将其判作 Avatar 骨骼位置不匹配。映射外的骨骼继续输出完整变换。
+这些参数由 HoFBX 人型动画操作器显式传入，不改变普通 HoFBX 导出。
+
 清理实现放在 `cleanup.py`。参数与坐标轴适配放在 `backend.py`；它保留官方
 `ExportFBX.execute` 构建 `global_matrix` 的约定。场景预处理、侧车元数据与撤销恢复
 仍由 `operator.py` 负责。禁止临时替换安装目录里的官方函数或编码器。

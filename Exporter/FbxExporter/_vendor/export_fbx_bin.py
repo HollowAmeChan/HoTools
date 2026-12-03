@@ -1960,8 +1960,10 @@ def fbx_data_object_elements(root, ob_obj, scene_data):
 
     elem_data_single_int32(model, b"Version", FBX_MODELS_VERSION)
 
-    # Object transform info.
-    loc, rot, scale, matrix, matrix_rot = ob_obj.fbx_object_tx(scene_data)
+    # Humanoid animation FBXs keep the armature's model hierarchy at its rest
+    # transforms. The animation curves below still sample the evaluated pose.
+    use_rest_pose = ob_obj.is_bone and scene_data.settings.animation_bones_rest
+    loc, rot, scale, matrix, matrix_rot = ob_obj.fbx_object_tx(scene_data, rest=use_rest_pose)
     rot = tuple(convert_rad_to_deg_iter(rot))
 
     tmpl = elem_props_template_init(scene_data.templates, b"Model")
@@ -2357,6 +2359,19 @@ def fbx_animations_do(scene_data, ref_id, f_start, f_end, start_zero, objects=No
 
     # View such that each column is all values for a single frame and each row is all values for a single curve.
     all_values = all_values_flat.reshape(num_frames, num_values_per_frame).T
+    # HoTools: add a frame-zero rest sample while keeping all authored samples.
+    rest_at_zero = scene_data.settings.animation_rest_at_zero
+    if rest_at_zero:
+        rest_values = all_values[:, 0].copy()
+        for index, ob_obj in enumerate(animdata_ob):
+            if ob_obj.is_bone:
+                loc, rot, scale, _m, _mr = ob_obj.fbx_object_tx(
+                    scene_data, rest=True, rot_euler_compat=p_rots.get(ob_obj)
+                )
+                rest_values[index * 9:(index + 1) * 9] = (*loc, *rot, *scale)
+        all_values = np.column_stack((rest_values, all_values))
+        authored_times = ((currframes - f_start + 1.0) / fps * FBX_KTIME).astype(np.int64)
+        real_currframes = np.concatenate(([0], authored_times))
     # Split into views of the arrays for each curve type.
     split_at = [num_ob_values, num_shape_values, num_camera_values]
     # For unequal sized splits, np.split takes indices to split at, which can be acquired through a cumulative sum
@@ -2371,17 +2386,25 @@ def fbx_animations_do(scene_data, ref_id, f_start, f_end, start_zero, objects=No
     # Split into equal sized views of the arrays for each object.
     split_into = len(animdata_ob)
     per_ob_values = np.split(all_ob_values, split_into) if split_into > 0 else ()
-    for anims, ob_values in zip(animdata_ob.values(), per_ob_values):
+    for (ob_obj, anims), ob_values in zip(animdata_ob.items(), per_ob_values):
         # Split again into equal sized views of the location, rotation and scaling arrays.
         loc_xyz, rot_xyz, sca_xyz = np.split(ob_values, 3)
         # In-place convert from Blender rotation to FBX rotation.
         np.rad2deg(rot_xyz, out=rot_xyz)
 
         anim_loc, anim_rot, anim_scale = anims
-        anim_loc.set_keyframes(real_currframes, loc_xyz)
+        human_bone = (
+            scene_data.settings.animation_humanoid_bones.get(ob_obj.bdata.name)
+            if ob_obj.is_bone else None
+        )
+        # Unity Humanoid carries Hips translation by default. Other mapped-bone
+        # position curves are discarded and can invalidate a copied Avatar.
+        if human_bone in (None, "Hips"):
+            anim_loc.set_keyframes(real_currframes, loc_xyz)
+            all_anims.append(anim_loc)
         anim_rot.set_keyframes(real_currframes, rot_xyz)
         anim_scale.set_keyframes(real_currframes, sca_xyz)
-        all_anims.extend(anims)
+        all_anims.extend((anim_rot, anim_scale))
 
     # Set shape key curves.
     # There's only one array per shape key, so there's no need to split `all_shape_key_values`.
@@ -2419,7 +2442,10 @@ def fbx_animations_do(scene_data, ref_id, f_start, f_end, start_zero, objects=No
     alayer_key = get_blender_anim_layer_key(scene, ref_id)
     name = (get_blenderID_name(ref_id) if ref_id else scene.name).encode()
 
-    if start_zero:
+    if rest_at_zero:
+        f_end = f_end - f_start + 1.0
+        f_start = 0.0
+    elif start_zero:
         f_end -= f_start
         f_start = 0.0
 
@@ -3455,6 +3481,9 @@ def save_single(operator, scene, depsgraph, filepath="",
                 bake_anim_step=1.0,
                 bake_anim_simplify_factor=1.0,
                 bake_anim_force_startend_keying=True,
+                animation_bones_rest=False,
+                animation_rest_at_zero=False,
+                animation_humanoid_bones=None,
                 add_leaf_bones=False,
                 primary_bone_axis='Y',
                 secondary_bone_axis='X',
@@ -3534,7 +3563,8 @@ def save_single(operator, scene, depsgraph, filepath="",
         armature_nodetype, use_armature_deform_only,
         add_leaf_bones, bone_correction_matrix, bone_correction_matrix_inv,
         bake_anim, bake_anim_use_all_bones, bake_anim_use_nla_strips, bake_anim_use_all_actions,
-        bake_anim_step, bake_anim_simplify_factor, bake_anim_force_startend_keying,
+        bake_anim_step, bake_anim_simplify_factor, bake_anim_force_startend_keying, animation_bones_rest,
+        animation_rest_at_zero, dict(animation_humanoid_bones or {}),
         False, media_settings, use_custom_props, colors_type, prioritize_active_color
     )
 
