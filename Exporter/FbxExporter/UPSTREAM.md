@@ -41,6 +41,8 @@ if ob_obj.parent and ob_obj.parent.type == 'EMPTY' and ob_obj.has_valid_parent(o
 动画采样仍按当前 Pose 逐帧计算。可选的第 0 帧 Rest Pose 仅增加一个开场采样，
 把原动画帧整体后移一帧。按 Unity Humanoid 的导入约定，除 Hips 外的人型映射骨不写位置动画曲线，
 以免 Unity 丢弃位移曲线并将其判作 Avatar 骨骼位置不匹配。映射外的骨骼继续输出完整变换。
+人型动画操作器传入 animation_start_zero=True，让单片段从第 0 帧开始计时。
+关闭第 0 帧静置姿态时，第一帧动作落在 0，开启时落在 1。源场景采样区间保持不变。
 这些参数由 HoFBX 人型动画操作器显式传入，不改变普通 HoFBX 导出。
 
 清理实现放在 `cleanup.py`。参数与坐标轴适配放在 `backend.py`；它保留官方

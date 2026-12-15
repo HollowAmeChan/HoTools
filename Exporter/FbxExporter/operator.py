@@ -97,12 +97,28 @@ class FBXExporter:
     EXPORT_OBJECT_TYPES = {"MESH", "ARMATURE", "EMPTY"}
 
     @staticmethod
+    def is_control_rig(obj):
+        return obj.type == "ARMATURE" and obj.get("ho_fbx_control_rig") is True
+
+    @staticmethod
+    def export_owner(obj, view_layer):
+        """An explicitly marked child is a sampling source, never a model."""
+        if not FBXExporter.is_control_rig(obj):
+            return obj
+        owner = obj.parent
+        if (owner is None or owner.type != "ARMATURE" or FBXExporter.is_control_rig(owner)
+                or owner.name not in view_layer.objects):
+            raise ValueError(f"控制架「{obj.name}」需要当前视图层内的直接父级主骨架。")
+        return owner
+
+    @staticmethod
     def resolve_export_selection(selection, view_layer, *, include_curves=False):
         """Keep selected content and the Empty ancestors needed for its hierarchy.
 
         Do not expand descendants or pull an unselected mesh/armature into the
         export. Such a non-Empty ancestor remains a deliberate selection boundary.
         """
+        selection = list(dict.fromkeys(FBXExporter.export_owner(ob, view_layer) for ob in selection))
         result = list(selection)
         included = set(result)
         content_types = FBXExporter.EXPORT_OBJECT_TYPES | (FBXExporter.CURVE_OBJECT_TYPES if include_curves else set())
@@ -1716,7 +1732,11 @@ class FBXExporter:
 
         预览应与实际导出范围一致，不扫全场景。
         """
-        return [ob for ob in bpy.context.selected_objects if ob.type == 'ARMATURE']
+        try:
+            selected = FBXExporter.resolve_export_selection(bpy.context.selected_objects, bpy.context.view_layer)
+        except ValueError:
+            return []
+        return [ob for ob in selected if ob.type == 'ARMATURE']
 
     @staticmethod
     def draw_mch_preview(parent_layout, op, toggle_prop):
@@ -2801,6 +2821,15 @@ class OP_FinalFBXExport(Operator,ExportHelper):
         armature_objects = [item for item in bpy.data.objects if item.type == "ARMATURE"]
 
 
+        selected = list(context.selected_objects)
+        try:
+            selection = FBXExporter.resolve_export_selection(
+                selected, context.view_layer, include_curves=self.meshifyCurves,
+            )
+        except ValueError as exc:
+            self.report({"ERROR"}, str(exc))
+            return {'CANCELLED'}
+        control_owners = {ob.parent.name for ob in selected if FBXExporter.is_control_rig(ob)}
         bpy.ops.ed.undo_push(message="Prepare Hotools FBX")
 
         hidden_collections = []
@@ -2808,11 +2837,7 @@ class OP_FinalFBXExport(Operator,ExportHelper):
         disabled_collections = []
         disabled_objects = []
 
-        selection = list(bpy.context.selected_objects)
         active_object = bpy.context.view_layer.objects.active
-        selection = FBXExporter.resolve_export_selection(
-            selection, context.view_layer, include_curves=self.meshifyCurves,
-        )
         pose_position_state = []
         removed_hidden_modifiers = []
         exported_json = []
@@ -2839,6 +2864,15 @@ class OP_FinalFBXExport(Operator,ExportHelper):
         FBXExporter.unhide_objects()
 
         try:
+            if control_owners:
+                # Only unlock a requested sampling rig's owner. Undo restores its flag.
+                for ob in selected_armature_objects:
+                    if ob.name in control_owners and ob.hide_select:
+                        ob.hide_select = False
+                context.view_layer.update()
+                locked = control_owners - {ob.name for ob in context.selectable_objects}
+                if locked:
+                    raise RuntimeError("主骨架不可选，请检查集合选择限制：" + "、".join(sorted(locked)))
             if self.exportUnityMetadata or self.exportBoneConstraint:
                 from RigConstraints.source import capture_armature
                 ordinary_constraint_snapshots = {ob.name: capture_armature(ob) for ob in selected_armature_objects}
@@ -3267,6 +3301,8 @@ class OP_FinalFBXExport(Operator,ExportHelper):
             # 虽在 working selection 中仍会从 context.selected_objects 消失。
             # 这些临时可见性和选择变化统一由写出后的 undo 恢复。
             export_empty_names = {ob.name for ob in selection if ob.type == "EMPTY"}
+            # Keep a hidden main rig selectable when its marked child was selected.
+            export_empty_names.update(control_owners)
             # 名单是导出开头记下的，中间可能有物体被副本顶替（见 object_is_alive），
             # 失效引用直接跳过：否则这一行会抛 ReferenceError 把整个导出打断。
             for ob in hidden_objects:
@@ -3296,6 +3332,9 @@ class OP_FinalFBXExport(Operator,ExportHelper):
             # 注意：selected_objects 是 Object 的列表，不能拿字符串去 in（永远 False，会全员误报）；
             # 而且内置导出按 object_types 过滤，不导出的物体类型不该报警。
             exported_names = {item.name for item in bpy.context.selected_objects}
+            missing_owners = control_owners - exported_names
+            if missing_owners:
+                raise RuntimeError("主骨架未进入导出范围：" + "、".join(sorted(missing_owners)))
             vanished = [
                 ob.name
                 for ob in selection

@@ -66,18 +66,22 @@ REST_RANGE_HOOK = (
     "        f_start = 0.0\n"
     "    elif start_zero:\n"
 )
+GLOBAL_TAKE_HOOK = (
+    "        add_anim(animations, animated, fbx_animations_do(\n"
+    "            scene_data, None, scene.frame_start, scene.frame_end, scene_data.settings.animation_start_zero))\n"
+)
 ANIMATION_SETTINGS_HOOK = (
     "                bake_anim_force_startend_keying=True,\n"
     "                animation_bones_rest=False,\n"
-    "                animation_rest_at_zero=False,\n"
+    "                animation_rest_at_zero=False, animation_start_zero=False,\n"
     "                animation_humanoid_bones=None,\n"
 )
 SETTINGS_CONSTRUCTOR_HOOK = (
     "        bake_anim_step, bake_anim_simplify_factor, bake_anim_force_startend_keying, animation_bones_rest,\n"
-    "        animation_rest_at_zero, dict(animation_humanoid_bones or {}),\n"
+    "        animation_rest_at_zero, animation_start_zero, dict(animation_humanoid_bones or {}),\n"
 )
 SETTINGS_FIELDS_HOOK = (
-    "    \"animation_bones_rest\", \"animation_rest_at_zero\", \"animation_humanoid_bones\",\n"
+    "    \"animation_bones_rest\", \"animation_rest_at_zero\", \"animation_start_zero\", \"animation_humanoid_bones\",\n"
 )
 
 
@@ -115,6 +119,8 @@ class UpstreamSnapshotTests(unittest.TestCase):
             (EMPTY_PARENT_HOOK, ""),
             (REST_MODEL_HOOK, "    # Object transform info.\n    loc, rot, scale, matrix, matrix_rot = ob_obj.fbx_object_tx(scene_data)\n"),
             (REST_SAMPLE_HOOK, ""),
+            (GLOBAL_TAKE_HOOK,
+             "        add_anim(animations, animated, fbx_animations_do(scene_data, None, scene.frame_start, scene.frame_end, False))\n"),
             (HUMANOID_LOCATION_HOOK,
              "    for anims, ob_values in zip(animdata_ob.values(), per_ob_values):\n"
              "        # Split again into equal sized views of the location, rotation and scaling arrays.\n"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "HoTools 面部绑定"
+  short_description: "制作二次元面部姿态，检查牙舌与权重，烘焙形态键和动画，回放面捕参数"
+  default_prompt: "请用 $ho-face-rig 核对当前角色与目标版本，按本次需要制作或验证骨骼姿态、面捕形态键或实录回放。"

@@ -2601,7 +2601,8 @@ def fbx_animations(scene_data):
 
     # Global (containing everything) animstack, only if not exporting NLA strips and/or all actions.
     if not scene_data.settings.bake_anim_use_nla_strips and not scene_data.settings.bake_anim_use_all_actions:
-        add_anim(animations, animated, fbx_animations_do(scene_data, None, scene.frame_start, scene.frame_end, False))
+        add_anim(animations, animated, fbx_animations_do(
+            scene_data, None, scene.frame_start, scene.frame_end, scene_data.settings.animation_start_zero))
 
     # Be sure to update all matrices back to org state!
     scene.frame_set(scene.frame_current, subframe=0.0)
@@ -3482,7 +3483,7 @@ def save_single(operator, scene, depsgraph, filepath="",
                 bake_anim_simplify_factor=1.0,
                 bake_anim_force_startend_keying=True,
                 animation_bones_rest=False,
-                animation_rest_at_zero=False,
+                animation_rest_at_zero=False, animation_start_zero=False,
                 animation_humanoid_bones=None,
                 add_leaf_bones=False,
                 primary_bone_axis='Y',
@@ -3564,7 +3565,7 @@ def save_single(operator, scene, depsgraph, filepath="",
         add_leaf_bones, bone_correction_matrix, bone_correction_matrix_inv,
         bake_anim, bake_anim_use_all_bones, bake_anim_use_nla_strips, bake_anim_use_all_actions,
         bake_anim_step, bake_anim_simplify_factor, bake_anim_force_startend_keying, animation_bones_rest,
-        animation_rest_at_zero, dict(animation_humanoid_bones or {}),
+        animation_rest_at_zero, animation_start_zero, dict(animation_humanoid_bones or {}),
         False, media_settings, use_custom_props, colors_type, prioritize_active_color
     )
 

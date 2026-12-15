@@ -1,0 +1,4 @@
+# Keep only review notes and this rule in source control.
+/*
+!/.gitignore
+!/README.md

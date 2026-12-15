@@ -21,6 +21,7 @@ def find_export_rig(context):
     for obj in context.selected_objects:
         rig = obj if obj.type == 'ARMATURE' else obj.find_armature() if obj.type == 'MESH' else None
         if rig:
+            rig = FBXExporter.export_owner(rig, context.view_layer)
             candidates.update(owners.get(rig, (rig,)))
     if len(candidates) != 1:
         raise ValueError("请选择一个主骨架、对应的 ARP 控制器或蒙皮网格。")
@@ -78,6 +79,12 @@ def action_frame_range(rig, meshes, scene):
         if controller.data.pose_position != 'POSE':
             raise ValueError(f"请把 ARP 控制器「{controller.name}」切到姿态位置后再导出。")
         sources.append(controller)
+    for child in rig.children:
+        if (child != controller and child.name in scene.objects
+                and FBXExporter.is_control_rig(child)):
+            if child.data.pose_position != 'POSE':
+                raise ValueError(f"请把控制架「{child.name}」切到姿态位置后再导出。")
+            sources.append(child)
     ranges = [interval for source in sources for interval in animation_ranges(source)]
     if not ranges:
         return scene.frame_start, scene.frame_end
@@ -107,7 +114,7 @@ class HO_OT_export_humanoid_animation(bpy.types.Operator, ExportHelper):
     )
     manual_range: bpy.props.BoolProperty(
         name="手动指定帧范围", default=False,
-        description="默认取主骨架、ARP 控制器及已启用的形态键动作的帧范围",
+        description="默认取主骨架、ARP、已标记子控制架及已启用形态键动作的帧范围",
     )
     start_frame: bpy.props.IntProperty(name="起始帧", default=0, min=0)
     end_frame: bpy.props.IntProperty(name="结束帧", default=1, min=0)
@@ -137,6 +144,9 @@ class HO_OT_export_humanoid_animation(bpy.types.Operator, ExportHelper):
             controller = getattr(rig, "ho_arp_controller", None)
             if controller:
                 target.label(text=f"ARP（仅参与采样）：{controller.name}")
+            for child in rig.children:
+                if child.name in context.scene.objects and FBXExporter.is_control_rig(child):
+                    target.label(text=f"控制架（仅参与采样）：{child.name}")
             if not self.manual_range:
                 meshes = shape_meshes(context, rig) if self.include_shapes else []
                 try:
@@ -175,7 +185,7 @@ class HO_OT_export_humanoid_animation(bpy.types.Operator, ExportHelper):
                 use_mesh_modifiers=False, use_tspace=False, bake_anim=True,
                 bake_anim_use_nla_strips=False, bake_anim_use_all_actions=False,
                 bake_anim_simplify_factor=0.0, animation_bones_rest=True,
-                animation_rest_at_zero=self.rest_at_frame_zero,
+                animation_rest_at_zero=self.rest_at_frame_zero, animation_start_zero=True,
                 animation_humanoid_bones={
                     item["boneName"]: item["humanName"]
                     for item in HumanoidMappingExporter.build_armature_dict(rig)["bones"]
