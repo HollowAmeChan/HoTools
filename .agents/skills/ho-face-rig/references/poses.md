@@ -80,10 +80,28 @@ $out = Join-Path $work 'pose-review.blend'
 
 脚本拒绝同名动作或覆盖文件。检查模式在后台内存中验证，输出模式另存副本。若已有工作动作，先在制作副本中解除对面部骨架的播放占用。每张缩略图从独立临时场景渲染，姿态复位后再应用资产，检查原始输入和手调通道是否完整。区域太窄时按未记录通道拆分或扩大区域。用盘点脚本重读副本并检查动作、缩略图与路径，再对比实际渲染和网格。
 
+
+### 复用渲染好的缩略图
+
+机位、材质和姿态已核过时，给清单每项补上 `preview` 指向该姿态的方形 8 位 RGB 或 RGBA PNG。相对路径按清单所在目录解析。一批必须一一对应，改造型后重渲对应图片。用现成索引图给其余动作代填会掩盖错误。
+
+```powershell
+$bank = Join-Path $work previews.npz
+python -B "$skill\scripts\batch_preview.py" --manifest $list --out $bank
+if ($LASTEXITCODE) { throw '缩略图预处理失败' }
+& $blender -b --factory-startup --disable-autoexec $source --python-exit-code 1 -P $tool -- --manifest $list --api-text YQ_Face.py --preview-bank $bank --check
+if ($LASTEXITCODE) { throw '资产预检失败' }
+& $blender -b --factory-startup --disable-autoexec $source --python-exit-code 1 -P $tool -- --manifest $list --api-text YQ_Face.py --preview-bank $bank --output $out
+```
+
+仅打包时需要 NumPy 与 FFmpeg。校验清单、每张图和像素摘要，写入 256×256 原生预览。已建好的动作可在制作脚本中用 `batch_preview.Bank(bank, manifest)` 的 `set(action)` 写入，另开 Blender 用 `verify(action)` 逐张核对。检查闭眼、偏嘴、正侧的缩略图与实际动作。缩略图缓存和图片留在项目研究区。口部回归见[批量采样与轮廓检查](batch-tools.md)。
+
 ## 重点组合
 
+可将[实录代表行](combination-review.md)另存为组合姿态。口部姿态记录参与的嘴、颌、舌与鼓腮参数，给本区域未参与的旧偏移或修形轨道明确归零。切换时保留区域外的眼眉和独立手调。至少试一次从夸张姿态切入，确认和从中性切入一致。标清来源，避免与标准单键混用。
+
 - 视线右移、半闭、全闭、笑闭，高光与瞳孔同向，特殊眼型可以切回普通眼。
-- 张颌向咀嚼过渡，颌和两排牙保持终点。单独横移嘴线时牙列不漂。加上下展唇检查大张口，加拢口与展唇弧检查合颌露齿。
+- 张颌向咀嚼过渡，颌和两排牙保持终点。单独横移嘴线时牙列不应意外漂移。为让位而侧移的牙弓应整排协调。加上下展唇检查大张口，加拢口与展唇弧检查合颌露齿。
 - 双侧和单侧微笑、撇嘴、压唇与扯平。检查中线连续、深开口压住笑角、闭唇不漏光。
 - 上齿抵唇、舌尖齿间、窄齿擦音、伸舌及其连续过渡。记录峰值、接触前后、左右不同角度与中途的反例。
 - 单独从中性出发与两张姿态直接互切都要测。至少含笑脸转 aa、吐舌转窄 I 或 ss、咬合转张颌、i 转 u、鼓腮叠提颊。对照 0°、45°、90°，逐层确认齿弓有没有消失或穿过唇线。VRC、VRM、MMD 允许有不同的开度和牙位。

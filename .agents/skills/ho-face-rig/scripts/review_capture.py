@@ -24,6 +24,8 @@ def parse():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("prepared", type=local, help="prepare_capture.py 的输出目录")
     p.add_argument("out", type=local, help="新建输出目录")
+    p.add_argument("--linear-preview",action="store_true",help="固定场景抽检线性求值和画面，未通过时自动回退到直接驱动")
+    p.add_argument("--mesh", action="append", help="只驱动指定名称的网格。多件时重复此选项")
     p.add_argument("--view", choices=("scene", "yujiu"), default="scene", help="沿用场景相机，或使用羽啾 正交机位")
     p.add_argument("--yaw", default=0., type=float, help="羽啾机位水平转角，单位度")
     p.add_argument("--focus", choices=("face","mouth","eyes"), default="face", help="羽啾的整脸、唇齿或眼部检查机位")
@@ -75,9 +77,14 @@ def load(a):
     return q, rows
 
 
-def targets(scene):
+def targets(scene, names=None):
+    selected = set(names) if names is not None else None
+    if names is not None and (not selected or len(selected) != len(names)):
+        raise ValueError("指定的输出网格名称必须非空且唯一")
     found = {}
     for obj in scene.objects:
+        if selected is not None and obj.name not in selected:
+            continue
         if obj.type != "MESH" or not (ks := obj.data.shape_keys):
             continue
         kb = ks.key_blocks
@@ -96,6 +103,8 @@ def targets(scene):
         if active:
             raise ValueError(f"{obj.name} 另有活动形态 {active[:5]}，需中性副本")
         found[obj.name] = controlled
+    if selected is not None and selected != set(found):
+        raise ValueError(f"指定的网格不存在或没有完整的面捕键 {sorted(selected-set(found))}")
     if not found:
         raise ValueError("当前场景没有带 52 个同名 ARKit 形态键的网格")
     return found
@@ -228,7 +237,7 @@ def render(a):
     if " libx264 " not in command([ff, "-hide_banner", "-encoders"], a.prepared):
         raise ValueError("此 ffmpeg 缺少 libx264 编码器")
     scene = bpy.context.scene
-    meshes = targets(scene)
+    meshes = targets(scene, getattr(a, "mesh", None))
     w, h = setup(bpy, scene, a)
     if not any(not scene.objects[n].hide_render for n in meshes):
         raise ValueError("所有受控网格都已禁止渲染")
@@ -244,12 +253,20 @@ def render(a):
         work = Path(tmp)
         frames = work/"frames"
         frames.mkdir()
+        cached, mode = None, {"mode": "direct"}
+        if getattr(a, "linear_preview", False):
+            import linear_preview
+            cached, mode = linear_preview.build(bpy, scene, meshes, KEYS, rows, work)
         prev = None
         for i, row in enumerate(rows):
             vals = tuple(float(row[n]) for n in KEYS)
             image = frames/f"{kind.upper()}_{i:06d}.png"
             if prev and vals == prev[0]:
                 shutil.copyfile(prev[1], image)
+            elif cached is not None:
+                cached.apply(vals)
+                linear_preview.draw(bpy, cached.scene, image)
+                prev = vals, image
             else:
                 for group in meshes.values():
                     for k, val in zip(group, vals):
@@ -284,7 +301,7 @@ def render(a):
         manifest = dict(kind=kind, source_sha256=q["sha256"], timeline_sha256=q["preview"]["sha256"],
                         inferred_clock=q["inferred_clock"], source_rows_used=q["preview"].get("source_rows_used"),
                         model=Path(bpy.data.filepath).name, model_sha256=fingerprint(Path(bpy.data.filepath)),
-                        meshes=list(meshes), camera=a.view, yaw=a.yaw, focus=a.focus, projection=projection,
+                        meshes=list(meshes), evaluation=mode, camera=a.view, yaw=a.yaw, focus=a.focus, projection=projection,
                         rows_sha256=fingerprint(work/"review.csv"), render_size=[w, h], samples=a.samples, compute=a.compute, denoise=not a.no_denoise, crf=a.crf,
                         blender=bpy.app.version_string, fps=str(fps), video=video, video_sha256=fingerprint(work/"review.mp4"))
         (work/"review.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

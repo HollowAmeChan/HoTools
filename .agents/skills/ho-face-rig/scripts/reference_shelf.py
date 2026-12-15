@@ -79,6 +79,24 @@ def status(path):
                       ("manifest", "对照清单.json"), ("inputs", "同帧52.csv")):
         item = local_file(root, "results", name)
         result[key] = str(item) if item else None
+    # Display only optional local comparison pages. Never execute shelf files.
+    folder = root / "results"
+    if folder.resolve() != folder:
+        raise ValueError("结果目录不能重定向")
+    result["comparisons"] = [
+        str(local_file(root, "results", p.name))
+        for p in sorted(folder.glob("*同帧.html")) if p.is_file()
+    ]
+    result["recorded_comparisons"] = []
+    for take in sorted(folder.iterdir()) if folder.is_dir() else ():
+        if take.resolve() != take or not take.is_dir():
+            continue
+        page = local_file(root, "results", take.name, "口型同帧对照.html")
+        if page:
+            media = local_file(root, "results", take.name, "单帧对照数据.mp4")
+            result["recorded_comparisons"].append({
+                "viewer": str(page), "media": str(media) if media else None,
+            })
     if result["manifest"]:
         report = read_index(root, "对照清单.json")
         result["counts"] = report.get("counts", {})

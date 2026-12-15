@@ -7,6 +7,7 @@ import argparse, json, tempfile, sys, math, bpy
 def read_args():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--manifest',type=Path,required=True)
+    p.add_argument('--preview-bank',type=Path,help='Verified PNG bank prepared by batch_preview.py')
     p.add_argument('--api-text',required=True,help='Trusted in-file Blender Text with the face API')
     dest=p.add_mutually_exclusive_group(required=True)
     dest.add_argument('--output',type=Path)
@@ -79,7 +80,9 @@ def set_pose(api,row):
         opts={'polish':row['polish']} if 'polish' in row else {}
         api.mmd(row['mmd'],update=False,**opts)
     if 'vrm' in row:api.vrm(row['vrm'],update=False)
-    if 'live' in row:api.live(row['live'],update=False)
+    if 'live' in row:
+        token=str(row['live'])
+        api.live('L%02d'%int(token) if token.isdigit() else token,update=False)
     if 'pose' in row:api.pose(row['pose'],update=False)
     for code in row.get('use',[]):api.use(code,update=False)
     api.set_values(row.get('values',{}),update=False)
@@ -151,6 +154,11 @@ def main(a):
     rows=json.loads(a.manifest.read_text(encoding='utf-8-sig'))
     api=bpy.data.texts[a.api_text].as_module()
     validate_manifest(api,rows,a.manifest)
+    bank=None
+    if a.preview_bank:
+        sys.path.insert(0,str(Path(__file__).resolve().parent))
+        from batch_preview import Bank
+        bank=Bank(a.preview_bank,a.manifest)
     obj=api.host()
     if obj.animation_data and obj.animation_data.action:
         raise RuntimeError('面部骨架正在播放工作动作。请在独立副本内暂时解除动作后建库。')
@@ -165,7 +173,8 @@ def main(a):
                     preview=Path(folder)/('%03d.png'%i)
                     render(api,preview,row.get('view',{}),a)
                     restore(api,before)
-                act=api.store_pose(row['name'],region=row['region'],hand=row.get('hand',True),preview=preview)
+                act=api.store_pose(row['name'],region=row['region'],hand=row.get('hand',True),preview=None if bank else preview)
+                if bank:bank.set(act)
                 if not act.preview or min(act.preview.image_size)<1:raise RuntimeError('缩略图写入失败')
                 api.reset(update=False);api.apply_asset(act.name)
                 bad=different(before,snapshot(api))

@@ -29,6 +29,28 @@ class ShelfTests(unittest.TestCase):
                 shelf.lookup(local, "M03")
             self.assertFalse(local.exists())
 
+    def test_optional_comparison_pages_are_local(self):
+        root = shelf.init(self.root)
+        self.assertEqual(shelf.status(root)["comparisons"], [])
+        one = root / "results" / "对比同帧.html"
+        one.write_text("<html></html>", encoding="utf-8")
+        (one.parent / "临时页.html").write_text("ignored", encoding="utf-8")
+        self.assertEqual(shelf.status(root)["comparisons"], [str(one)])
+
+    def test_recordings_are_separate_and_report_missing_media(self):
+        root = shelf.init(self.root)
+        folder = root / "results" / "一段口部"
+        folder.mkdir()
+        page = folder / "口型同帧对照.html"
+        page.write_text("viewer", encoding="utf-8")
+        self.assertEqual(shelf.status(root)["recorded_comparisons"],
+                         [{"viewer": str(page), "media": None}])
+        clip = folder / "单帧对照数据.mp4"
+        clip.write_bytes(b"placeholder")
+        self.assertEqual(shelf.status(root)["recorded_comparisons"],
+                         [{"viewer": str(page), "media": str(clip)}])
+        self.assertEqual(shelf.status(root)["comparisons"], [])
+
     def test_inventory_and_no_overwrite(self):
         path = shelf.init(self.root)
         note = path / "使用说明.txt"

@@ -138,15 +138,29 @@ def sample(rig, watched, frame):
 
 def compare(expected, actual, face, mm):
     pos, linear = 0., 0.
-    for source, replay in zip(expected, actual, strict=True):
+    worst_pos = worst_linear = None
+    for sample, (source, replay) in enumerate(zip(expected, actual, strict=True)):
         for name, mat in source.items():
             other = replay[name]
             if name in face:  # Humanoid Head does not have translation keys.
-                pos = max(pos, (mat.translation - other.translation).length * mm)
+                delta = (mat.translation - other.translation).length * mm
+                if delta > pos:
+                    pos, worst_pos = delta, (name, sample)
             err = np.asarray(mat.to_3x3()) - np.asarray(other.to_3x3())
             require(np.isfinite(err).all() and all(map(math.isfinite, other.translation)), name)
-            linear = max(linear, float(np.abs(err).max()))
-    require(pos < .002 and linear < .0001, f'Local mismatch: {pos} mm, 3x3={linear}')
+            delta = float(np.abs(err).max())
+            if delta > linear:
+                linear, worst_linear = delta, (name, sample, mat)
+    if pos >= .002 or linear >= .0001:
+        # A rotated child of a nonuniformly scaled parent may carry shear into the
+        # deformation rig. FBX component channels cannot preserve a sheared basis.
+        detail = f"Local mismatch: {pos} mm at {worst_pos}, 3x3={linear}"
+        if worst_linear:
+            name, sample, mat = worst_linear
+            trs = Matrix.LocRotScale(*mat.decompose())
+            residual = float(np.max(np.abs(np.asarray(mat.to_3x3()) - np.asarray(trs.to_3x3()))))
+            detail += f" at {(name, sample)}, source TRS residual={residual}"
+        raise RuntimeError(detail)
     return dict(max_local_mm=pos, max_matrix_3x3=linear)
 
 

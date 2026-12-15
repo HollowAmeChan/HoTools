@@ -12,15 +12,16 @@ description: Blender 二次元面部绑定与表情制作。用于检查拓扑�
 | 盘点真实表情、拓扑、牙舌和拆分网格 | [模型处理](references/model.md) | [audit_face.py](scripts/audit_face.py) |
 | 检查四影响上限并试算权重 | [四影响试算](references/model.md) | [fit_four.py](scripts/fit_four.py) |
 | 调控制能力、分层、布线或修穿插 | [绑定](references/rig.md) | 复查现有权重与驱动 |
-| 批量制作姿态、混合和缩略图 | [表情制作](references/poses.md) | [batch_poses.py](scripts/batch_poses.py) |
+| 批量制作姿态、混合和缩略图 | [表情制作](references/poses.md) | [batch_poses.py](scripts/batch_poses.py) · [批量缩略图](scripts/batch_preview.py) |
 | 从片段找时序和机位特化 | [视频逆向](references/video.md) | [sample_video.py](scripts/sample_video.py) |
 | 确认动画、面捕的交接范围 | [交接边界](references/delivery.md) | 核对版本与目标 |
 | 烘焙面捕专用相对形态键，核对咀嚼差量 | [ARKit 烘焙](references/bake.md) | [bake_arkit.py](scripts/bake_arkit.py) |
 | 烘焙骨骼动画、排除控制架并复读 FBX | [HoFBX 动画](references/hofbx.md) | [check_hofbx.py](scripts/check_hofbx.py) |
-| 批量查牙槽、舌、眨眼与角度，减少重复求值 | [批量验收](references/batch.md) | 先选择输入与覆盖范围 |
+| 批量查牙槽、舌、眨眼与角度，减少重复求值 | [批量验收](references/batch.md) | [采样与命令](references/batch-tools.md) · [合成输入](scripts/oral_cases.py) · [采集](scripts/collect_oral.py) · [牙舌与内壁](scripts/batch_oral.py) · [唇缘与鼻下](scripts/batch_contour.py) · [像素定位](scripts/probe_visible.py) |
+| 从实录找代表组合、对照手拉版和原生模型 | [实录口型横评](references/combination-review.md) | [取实际样本](scripts/measured_cases.py) · [张嘴吐舌](scripts/oral_cases.py) `--wide` |
 | 面捕审查、查经验与同帧对照 | [面捕参考库](references/面捕参考库/README.md) · [接入与管理](references/references-local.md) | [reference_shelf.py](scripts/reference_shelf.py) `--status` 或 `--case M03` |
 | 检查同眼叠加、牙弓刚性和参考模型的实际键 | [实录与几何测量](references/measure.md) | [measure_mix.py](scripts/measure_mix.py) |
-| 安排录制、用参数渲染视频、定位和迭代 | [实录复查](references/review.md) | [整理](scripts/prepare_capture.py) · [回放](scripts/review_capture.py) · [对照](scripts/compare_reviews.py) |
+| 安排录制、用参数渲染视频、定位和迭代 | [实录复查](references/review.md) | [整理](scripts/prepare_capture.py) · [回放](scripts/review_capture.py) · [固定机位加速](scripts/linear_preview.py) · [对照](scripts/compare_reviews.py) |
 | 交付多段视频、逐帧核查用户反馈 | [复查第 5–8 节](references/review.md) | [合成](scripts/compose_review.py) · [侧面短片](scripts/profile_cases.py) · [本地播放器](scripts/review_page.py) · [抽取疑帧](scripts/feedback_window.py) |
 
 ## 工作流程
