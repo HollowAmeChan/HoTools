@@ -1,7 +1,9 @@
 import bpy
+from Utils.ui_utils import draw_pose_falloff_switch
 from bpy.types import Panel,Menu
 from . import boneHumanoid,boneOperators,boneProperty,boneRename,boneSplit,boneDissolve,auxBone,hoAux,boneTPose
 from . import HumanoidDebug as humanoidDebug
+from . import pose_falloff
 
 
 # region 变量
@@ -41,6 +43,10 @@ class PL_BoneTools(Panel):
         if panel_mode == "PANEL_BONE_HUMANOID":
             boneHumanoid.drawBoneHumanoidPanel(self.layout, context)
         elif panel_mode == "PANEL_BONE_OPERATORS":
+            if context.mode == 'POSE':
+                row = layout.row(align=True)
+                draw_pose_falloff_switch(row, context)
+                row.prop(context.active_object.pose, "use_mirror_x", text="X 镜像", toggle=True)
             boneOperators.drawBoneOperatorsPanel(self.layout, context)
         elif panel_mode == "PANEL_BONE_AUX":
             auxBone.draw_panel(self.layout, context)
@@ -75,6 +81,8 @@ class VIEW3D_MT_pose_context_menu_hotools(Menu):
 
     def draw(self, context):
         layout = self.layout
+        layout.operator("ho.pose_falloff_move", icon='PROP_ON')
+        layout.separator()
         layout.operator(boneOperators.OP_AddSelectMirroredBones.bl_idname)
         layout.operator(boneOperators.OP_SelectTransformedPoseBones.bl_idname)
         layout.operator(boneOperators.OP_SelectAllChildBones.bl_idname)
@@ -110,12 +118,17 @@ cls = [
     ]
 
 
+def preference_keymaps():
+    return pose_falloff.preference_keymaps()
+
+
 def register():
     hoAux.register()
     boneProperty.register()
     from RigConstraints.blender import review_ui
     review_ui.register()
     boneOperators.register()
+    pose_falloff.register()
     boneRename.register()
     boneSplit.register()
     boneDissolve.register()
@@ -138,6 +151,7 @@ def register():
 def unregister():
     humanoidDebug.unregister()
     boneTPose.unregister()
+    pose_falloff.unregister()
     boneOperators.unregister()
     boneRename.unregister()
     boneSplit.unregister()

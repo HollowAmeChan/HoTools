@@ -12,12 +12,52 @@ permissions:
   contents: write
 
 jobs:
+  build-hoface-preview:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            _native/HoFacePreview
+            HoFace
+            tests
+            tools
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Compile HoFace preview and check native ABI
+        run: python -X utf8 tools/build_hoface_preview.py
+      - name: Exercise preview, pose updates and rig isolation offscreen
+        run: python -X utf8 tests/test_hoface_preview_runtime.py HoFace/runtime/win-x64/表情联调.exe
+      - uses: actions/upload-artifact@v6
+        with:
+          name: hoface-preview-win-x64
+          path: HoFace/runtime/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
   build-package-and-release:
+    needs: build-hoface-preview
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      # 本次提交的两个 ABI 共用同一套预览器。打包时会复验源码与各产物摘要。
+      - uses: actions/download-artifact@v7
+        with:
+          name: hoface-preview-win-x64
+          path: HoFace/runtime/
+
+      - name: Check install ZIP filters and preview provenance
+        run: python -m unittest discover -s tests -p "test_build_release_*.py"
 
       # 先恢复 LFS 对象缓存，再下载缺少的动画。普通代码更新无需重复下载整个动画库。
       - name: Cache animation LFS objects

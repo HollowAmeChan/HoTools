@@ -38,6 +38,10 @@ junit*.xml
 /.research/
 /tools/
 
+# build_release_zip.py adds only the five verified HoFace binaries/configs.
+/HoFace/runtime/
+/HoFace/local/
+
 # Optional animation assets ship as a separate download, never in the plugin ZIP.
 /BoneTools/HumanoidDebug/animations/
 

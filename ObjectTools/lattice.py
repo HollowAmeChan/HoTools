@@ -185,6 +185,7 @@ class HO_MT_HoObjectTools(bpy.types.Menu):
                 text="快速添加晶格",
                 icon="MOD_LATTICE",
             )
+            layout.operator("ho.bake_sculpt_brush", icon="BRUSH_DATA")
             return
 
         layout = self.layout

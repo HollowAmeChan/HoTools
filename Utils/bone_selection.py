@@ -99,6 +99,19 @@ def _pose_bone_is_selected(pose_bone) -> bool:
     return bool(getattr(getattr(pose_bone, "bone", None), "select", False))
 
 
+def selectable_pose_bones(context, armature):
+    """Visible, selectable pose channels on this armature, keyed by bone name."""
+    # Unassigned bones under Solo are shown in 4.5 but hidden in 5.2.
+    # Use the actual pose visibility from the active view, scoped to this
+    # object even if there are other armatures with identical bone names.
+    displayed = getattr(context, "visible_pose_bones", None) if (
+        context.mode == 'POSE' and context.active_object == armature) else None
+    candidates = armature.pose.bones if displayed is None else (p for p in displayed if p.id_data == armature)
+    return {p.name: p for p in candidates
+            if not p.bone.hide_select and not p.bone.hide and not getattr(p, "hide", False)
+            and (not p.bone.collections or any(c.is_visible_effectively for c in p.bone.collections))}
+
+
 def selected_pose_bones(context, armature) -> list:
     """返回选中的 PoseBone，并支持读取切到 Object 模式后保留的选择状态。"""
     if not _is_armature(armature) or armature.pose is None:
@@ -224,4 +237,5 @@ __all__ = [
     "selected_edit_bones",
     "selected_mode_bones",
     "selected_pose_bones",
+    "selectable_pose_bones",
 ]

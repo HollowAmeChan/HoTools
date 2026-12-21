@@ -46,6 +46,18 @@ _native/.fetch-cache/
 _native/extern/archives/*
 !_native/extern/archives/README.md
 
+# Keep HoFace/runtime, local captures, avatar reference data and build outputs private.
+/HoFace/*
+!/HoFace/*.py
+/_native/HoFacePreview/*
+!/_native/HoFacePreview/*.cs
+!/_native/HoFacePreview/*.xaml
+!/_native/HoFacePreview/Face.csproj
+!/_native/HoFacePreview/app.manifest
+!/_native/HoFacePreview/face.ico
+!/_native/HoFacePreview/NuGet.Config
+!/_native/HoFacePreview/toon.cpp
+
 # 探索工作区：保留可复现探针和说明；模型盘点结果/缓存不入库
 _research/*
 !_research/

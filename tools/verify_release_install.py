@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import os
 from pathlib import Path
 import sys
@@ -76,10 +77,34 @@ def verify(zip_path: Path, abi: str) -> None:
         len(shapekey_catalog.get_standard_specs(info.identifier))
         for info in shapekey_catalog.list_standards()
     )
-    if catalog_count != 585:
+    # MMD is a curated list. Compare the installed rows (including aliases,
+    # metadata and order) with the release checkout, independent of line endings.
+    source = Path(__file__).resolve().parents[1] / "ShapekeyTools" / "shapekey_catalog.csv"
+    installed = Path(shapekey_catalog.get_catalog_path()).resolve()
+    if not installed.is_relative_to(addon_root):
+        raise RuntimeError("The loaded shape key catalog is outside the installed add-on")
+    with source.open(encoding="utf-8-sig") as original, installed.open(encoding="utf-8-sig") as copy:
+        expected_rows = list(csv.reader(original, strict=True))
+        if list(csv.reader(copy, strict=True)) != expected_rows:
+            raise RuntimeError("Installed shape key catalog differs from the release source")
+    if catalog_count != len(expected_rows) - 1:
         raise RuntimeError(
-            f"Installed shape key catalog has {catalog_count} rows, expected 585"
+            f"Installed catalog indexed {catalog_count} rows, expected {len(expected_rows)-1}"
         )
+
+    from HoTools.HoFace import launch, poses
+    arkit_names = {spec.name for spec in shapekey_catalog.get_standard_specs("ARKIT")}
+    if len(arkit_names) != 52 or arkit_names != set(poses.KEYS):
+        raise RuntimeError("Installed HoFace outputs do not match the ARKit catalog")
+    for operator in (
+        "hoface_studio", "hoface_preview", "hoface_book", "hoface_record", "hoface_bake",
+        "hoface_apply", "hoface_add_pose", "hoface_remove_pose", "hoface_move_pose",
+        "hoface_rename", "hoface_controls", "hoface_remove_target",
+    ):
+        getattr(bpy.ops.ho, operator).get_rna_type()
+    runtime_files = {p.name for p in launch.RUNTIME.iterdir() if p.is_file()}
+    if runtime_files != set(launch.FILES):
+        raise RuntimeError(f"Incomplete or unexpected HoFace preview runtime: {runtime_files}")
 
     device = pyoidn.Device()
     device.commit()

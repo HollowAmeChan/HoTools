@@ -3,6 +3,7 @@
 import bpy
 
 from .lattice import HO_MT_HoObjectTools, HO_OT_QuickAddLattice
+from .sculpt_brush import HO_OT_BakeSculptBrush, clear_brush_history
 from .image_reference import OP_MeshToImageEmpty
 from .align import OP_Align, OP_AlignRelative
 from .placement import (
@@ -42,6 +43,7 @@ _CLASSES = (
     OP_SnapSelectedFaceOrthogonal,
     OP_MeshToImageEmpty,
     HO_OT_QuickAddLattice,
+    HO_OT_BakeSculptBrush,
     HO_MT_HoObjectTools,
 )
 
@@ -71,6 +73,7 @@ def register():
 
 
 def unregister():
+    clear_brush_history()
     for keymap, item in addon_keymaps:
         keymap.keymap_items.remove(item)
     addon_keymaps.clear()

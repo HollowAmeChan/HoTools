@@ -38,6 +38,7 @@ def _preference_keymaps():
         *ProjectTools.preference_keymaps(),
         *ObjectTools.preference_keymaps(),
         *CurveTools.preference_keymaps(),
+        *BoneTools.preference_keymaps(),
         *VertexGroupTools.preference_keymaps(),
         *MeshTools.preference_keymaps(),
         *HoPie.preference_keymaps(),
@@ -439,6 +440,13 @@ class AddonPreference(bpy.types.AddonPreferences):
     hoTools_enableQuickModifiers: BoolProperty(name="快速修改器", description="在修改器面板顶部显示快速添加修改器框", default=True, update=updateQuickModifiersState)  # type: ignore
     hoTools_ui_exicon_expanded: BoolProperty(name='展开 ExIcon', default=False)  # type: ignore
     hoTools_ui_omninode_expanded: BoolProperty(name='展开 OmniNode', default=False)  # type: ignore
+    hoTools_ui_hoface_expanded: BoolProperty(name='展开 HoFace', default=False)  # type: ignore
+    hoTools_hoface_studio_dir: bpy.props.StringProperty(
+        name="HoFaceStudio 目录", subtype='DIR_PATH', default=HoFace.launch.default_path("studio"),
+        description="本机 HoFaceStudio 安装目录或已编译的源码目录，不随工程保存")  # type: ignore
+    hoTools_hoface_reference_dir: bpy.props.StringProperty(
+        name="联调参考目录", subtype='DIR_PATH', default=HoFace.launch.default_path("reference"),
+        description="可选，本机包含 bank.json 和 samples.bin 的联调目录。留空时使用内置示例")  # type: ignore
     hoTools_ui_hotab_expanded: BoolProperty(name='展开 HoTab', default=False)  # type: ignore
     hoTools_ui_hopie_expanded: BoolProperty(name='展开 HoPie', default=False)  # type: ignore
     hoTools_ui_keymaps_expanded: BoolProperty(name='展开快捷键', default=True)  # type: ignore
@@ -624,6 +632,8 @@ class AddonPreference(bpy.types.AddonPreferences):
 
         _draw_module_box(left, self, 'hoTools_ui_exicon_expanded', 'ExIcon', 'hoTools_enableExIcon', draw_exicon)
         _draw_module_box(left, self, 'hoTools_ui_omninode_expanded', 'OmniNode', 'hoTools_OmniNodeFeatures_enable', draw_omninode)
+        _draw_module_box(right, self, 'hoTools_ui_hoface_expanded', 'HoFace · 本机工具',
+                         draw_content=lambda area: HoFace.launch.draw_preferences(area, self))
         _draw_module_box(left, self, 'hoTools_ui_hotab_expanded', 'HoTab', 'hoTools_enableHoTab')
         _draw_module_box(left, self, 'hoTools_ui_hopie_expanded', 'HoPie', draw_content=draw_hopie)
         left.box().prop(self, 'hoTools_enableQuickModifiers')

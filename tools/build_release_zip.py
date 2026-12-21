@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -16,6 +17,67 @@ SUPPORTED_ABIS = {
     "py311": "cp311-win_amd64",
     "py313": "cp313-win_amd64",
 }
+
+PREVIEW_SOURCE = Path("_native/HoFacePreview")
+PREVIEW_RUNTIME = PurePosixPath("HoFace/runtime/win-x64")
+PREVIEW_FILES = (
+    "表情联调.exe", "表情联调.dll", "表情联调.runtimeconfig.json",
+    "表情联调.deps.json", "toon.dll",
+)
+
+
+def preview_sources(repo_root: Path) -> list[Path]:
+    """Explicit inputs to the standalone, dependency-free WPF build."""
+    folder = repo_root / PREVIEW_SOURCE
+    files = [
+        folder / name for name in
+        ("Face.csproj", "app.manifest", "face.ico", "NuGet.Config", "toon.cpp")
+    ]
+    files.extend(folder.glob("*.cs"))
+    files.extend(folder.glob("*.xaml"))
+    for path in files:
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Invalid HoFace preview source: {path}")
+    return sorted(files, key=lambda path: path.name)
+
+
+def preview_source_hash(repo_root: Path) -> str:
+    # Windows compiles; Ubuntu packages the same commit. Git line endings differ.
+    digest = hashlib.sha256()
+    for path in [repo_root / "tools/build_hoface_preview.py", *preview_sources(repo_root)]:
+        data = path.read_bytes()
+        if path.suffix != ".ico":
+            data = data.replace(b"\r\n", b"\n")
+        digest.update(path.name.encode("utf-8") + b"\0" + hashlib.sha256(data).digest())
+    return digest.hexdigest()
+
+
+def load_preview(repo_root: Path, runtime: Path) -> dict[str, bytes]:
+    """Accept a fresh build only. The manifest itself never ships."""
+    manifest = runtime.with_name(runtime.name + ".json")
+    build_tip = "Run python tools/build_hoface_preview.py on Windows x64."
+    if runtime.is_symlink() or manifest.is_symlink() or not manifest.is_file():
+        raise ValueError(f"Missing or unsafe HoFace preview build. {build_tip}")
+    try:
+        stamp = json.loads(manifest.read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise ValueError(f"Invalid HoFace preview receipt. {build_tip}") from error
+    if not isinstance(stamp, dict) or not isinstance(stamp.get("files"), dict):
+        raise ValueError(f"Invalid HoFace preview receipt. {build_tip}")
+    if stamp.get("source") != preview_source_hash(repo_root):
+        raise ValueError(f"Outdated HoFace preview. {build_tip}")
+    if set(stamp["files"]) != set(PREVIEW_FILES):
+        raise ValueError(f"Invalid HoFace preview file list. {build_tip}")
+    payload = {}
+    for name in PREVIEW_FILES:
+        path = runtime / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Missing or unsafe HoFace preview file: {name}. {build_tip}")
+        data = path.read_bytes()
+        if not data or hashlib.sha256(data).hexdigest() != stamp["files"][name]:
+            raise ValueError(f"HoFace preview checksum mismatch: {name}. {build_tip}")
+        payload[(PurePosixPath("HoTools") / PREVIEW_RUNTIME / name).as_posix()] = data
+    return payload
 
 
 class ReleaseIgnore:
@@ -83,6 +145,8 @@ def collect_files(repo_root: Path, abi: str) -> list[Path]:
             relative = PurePosixPath(path.relative_to(repo_root).as_posix())
             if ignore.matches(relative, True):
                 continue
+            if relative.parts[0] == "HoFace" and len(relative.parts) > 1:
+                continue
             if len(relative.parts) == 2 and relative.parts[0] == "_Lib" and name in other_abis:
                 continue
             if path.is_symlink():
@@ -93,6 +157,9 @@ def collect_files(repo_root: Path, abi: str) -> list[Path]:
             path = Path(current) / name
             relative = PurePosixPath(path.relative_to(repo_root).as_posix())
             if ignore.matches(relative, False):
+                continue
+            # Session caches, reference models and capture takes are private.
+            if relative.parts[0] == "HoFace" and path.suffix != ".py":
                 continue
             if path.is_symlink():
                 raise ValueError(f"Release input contains a symlink: {relative}")
@@ -121,6 +188,8 @@ def validate_inputs(repo_root: Path, abi: str, files: list[Path]) -> None:
         # hotools_jolt / hotools_physics 不再随父仓发布：物理世界的原生模块由
         # HoTools-Omninode-Physics 扩展自持（OmniNode/PhysicsWorld/native/runtime/<abi>/）。
     }
+    if (repo_root / PREVIEW_SOURCE).is_dir():
+        required_files.add(PurePosixPath("HoFace/__init__.py"))
     missing = sorted(required_files - relative_files)
     if missing:
         raise ValueError(f"Missing target runtime file: {missing[0]}")
@@ -139,9 +208,22 @@ def validate_inputs(repo_root: Path, abi: str, files: list[Path]) -> None:
                 )
 
 
-def validate_archive(output: Path, abi: str) -> tuple[int, list[str]]:
+def validate_archive(
+    output: Path, abi: str, *, preview: dict[str, bytes] | None = None
+) -> tuple[int, list[str]]:
     with zipfile.ZipFile(output) as archive:
         members = archive.namelist()
+        runtime = [p for p in members if p.startswith("HoTools/HoFace/runtime/")]
+        if runtime or preview or "HoTools/HoFace/__init__.py" in members:
+            if members.count("HoTools/HoFace/__init__.py") != 1:
+                raise ValueError("ZIP must include one HoFace module for the preview runtime")
+            expected = [f"HoTools/{PREVIEW_RUNTIME}/{name}" for name in PREVIEW_FILES]
+            if sorted(runtime) != sorted(expected):
+                raise ValueError("ZIP has missing, duplicate or unexpected HoFace runtime files")
+        if preview:
+            for key, data in preview.items():
+                if archive.read(key) != data:
+                    raise ValueError(f"ZIP HoFace preview differs from the verified build: {key}")
 
     if not members or any(not member.startswith("HoTools/") for member in members):
         raise ValueError("ZIP must contain exactly one HoTools root directory")
@@ -164,6 +246,9 @@ def validate_archive(output: Path, abi: str) -> tuple[int, list[str]]:
         relative_text = PurePosixPath(*relative_parts).as_posix() if relative_parts else ""
         if relative_parts and relative_parts[0] in forbidden_roots:
             raise ValueError(f"ZIP contains a development path: {member}")
+        if relative_parts and relative_parts[0] == "HoFace":
+            if member not in runtime and (len(relative_parts) != 2 or path.suffix != ".py"):
+                raise ValueError(f"ZIP contains a private HoFace path: {member}")
         if ".git" in relative_parts:
             raise ValueError(f"ZIP contains Git repository metadata: {member}")
         if any(
@@ -232,9 +317,13 @@ def build_zip(
     release_tag: str | None = None,
     release_name: str | None = None,
     commit: str | None = None,
+    preview_runtime: Path | None = None,
 ) -> None:
     files = collect_files(repo_root, abi)
     validate_inputs(repo_root, abi, files)
+    preview = {}
+    if preview_runtime or (repo_root / "HoFace/__init__.py").is_file():
+        preview = load_preview(repo_root, preview_runtime or repo_root / PREVIEW_RUNTIME)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     output.unlink(missing_ok=True)
@@ -257,9 +346,11 @@ def build_zip(
                 )
             else:
                 archive.write(source, member)
+        for member, data in preview.items():
+            archive.writestr(member, data)
 
     try:
-        member_count, _ = validate_archive(output, abi)
+        member_count, _ = validate_archive(output, abi, preview=preview)
     except Exception:
         output.unlink(missing_ok=True)
         raise
@@ -276,6 +367,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--release-tag", help="GitHub release tag stored in metadata")
     parser.add_argument("--release-name", help="GitHub release title stored in metadata")
     parser.add_argument("--commit", help="Source commit stored in metadata")
+    parser.add_argument("--preview-runtime", type=Path,
+                        help="Validated Windows build directory (default HoFace/runtime/win-x64)")
     parser.add_argument(
         "--repo-root",
         type=Path,
@@ -296,6 +389,7 @@ def main() -> int:
         release_tag=args.release_tag,
         release_name=args.release_name,
         commit=args.commit,
+        preview_runtime=args.preview_runtime,
     )
     return 0
 

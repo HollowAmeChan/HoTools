@@ -30,7 +30,9 @@ record_count = sum(
     len(catalog.get_standard_specs(standard_id))
     for standard_id in standard_ids
 )
-assert record_count == 585
+# 其他标准保持完整。MMD 是手选表，逐项核对下方 CSV，不写死可选项数量。
+assert record_count - len(catalog.get_standard_specs('MMD')) == 524
+assert len(catalog.get_standard_specs('ARKIT')) == 52
 
 # 扁平事实直接保存在 Excel 友好的 UTF-8 BOM CSV 中。
 catalog_path = SHAPEKEY_TOOLS_DIR / 'shapekey_catalog.csv'
@@ -45,6 +47,11 @@ with catalog_path.open('r', encoding='utf-8-sig', newline='') as stream:
     )
     csv_rows = list(csv_reader)
 assert len(csv_rows) == record_count
+for standard_id in standard_ids:
+    source_names = [r['name'] for r in csv_rows if r['standard'] == standard_id]
+    assert source_names and source_names == [
+        spec.name for spec in catalog.get_standard_specs(standard_id)
+    ], standard_id
 for csv_row in csv_rows:
     assert None not in csv_row
     assert all(
@@ -222,6 +229,6 @@ with tempfile.TemporaryDirectory(prefix='hotools_catalog_') as temp_dir:
         assert catalog.find_shape_keys(
             'CsvReloadProbe', 'ARKIT')[0] == probe
     finally:
-        assert catalog.reload_catalog() == 585
+        assert catalog.reload_catalog() == record_count
 
 print('shape key catalog tests passed')

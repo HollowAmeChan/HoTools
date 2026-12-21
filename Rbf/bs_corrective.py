@@ -184,6 +184,10 @@ def _follow_active_bone(_scene, _depsgraph):
         return
     bones = armature.data.edit_bones if armature.mode == "EDIT" else armature.data.bones
     bone = bones.active
+    # Pose selection moved from Bone to PoseBone in Blender 5. Keep EditBone
+    # selection and earlier Blender versions on their native path.
+    if bone is not None and armature.mode == 'POSE' and not hasattr(bone, 'select'):
+        bone = armature.pose.bones.get(bone.name)
     if bone is None or not bone.select:
         _LAST_ACTIVE_BONE = None
         return
