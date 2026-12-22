@@ -41,8 +41,8 @@ OmniNode/PhysicsWorld/native/
 | **插件根目录** | `C:\Users\hhh12\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\HoTools` |
 | **Blender 4.5.8** | `D:\Blender\blender-4.5.8-windows-x64\` |
 | **Blender 4.5 Python（py311）** | `D:\Blender\blender-4.5.8-windows-x64\4.5\python\bin\python.exe` |
-| **Blender 5.2.0** | `D:\Blender\blender-5.2.0-windows-x64\` |
-| **Blender 5.2 Python（py313）** | `D:\Blender\blender-5.2.0-windows-x64\5.2\python\bin\python.exe` |
+| **Blender 5.2.6** | `D:\Blender\blender-5.2.6-windows-x64\` |
+| **Blender 5.2 Python（py313）** | `D:\Blender\blender-5.2.6-windows-x64\5.2\python\bin\python.exe` |
 | **Visual Studio 2022** | `D:\Microsoft Visual Studio\2022\Community` |
 | **MSBuild** | `D:\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe` |
 | **cmake（VS 内置）** | `D:\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe` |
