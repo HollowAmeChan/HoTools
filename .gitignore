@@ -49,6 +49,9 @@ _native/extern/archives/*
 # Keep HoFace/runtime, local captures, avatar reference data and build outputs private.
 /HoFace/*
 !/HoFace/*.py
+/HoBody/runtime/
+/_native/HoBodyStudio/bin/
+/_native/HoBodyStudio/obj/
 /_native/HoFacePreview/*
 !/_native/HoFacePreview/*.cs
 !/_native/HoFacePreview/*.xaml
