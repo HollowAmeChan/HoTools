@@ -2,7 +2,7 @@ import bpy
 import bmesh
 from bpy.types import Panel
 
-from .. import HoFace
+from .. import HoFace, HoBody
 from . import animation, operators, transfer, manager, multiObjectFlow, rebase
 
 
@@ -13,6 +13,7 @@ def reg_props():
         ('PANEL_SHAPEKEYTOOLS_TRANSFER', "传递", ""),
         ('PANEL_SHAPEKEYTOOLS_REBASE', "变基", ""),
         ('PANEL_SHAPEKEYTOOLS_HOFACE', "HoFace", ""),
+        ('PANEL_SHAPEKEYTOOLS_HOBODY', "HoBody", ""),
     ]
     bpy.types.Scene.ho_ShapekeyToolsPanel_Mod = bpy.props.EnumProperty(
         name="ShapekeyToolsPanelMod", items=enum_items)
@@ -54,6 +55,8 @@ class ShapekeyTools(Panel):
             rebase.drawRebasePanel(self.layout, context)
         if context.scene.ho_ShapekeyToolsPanel_Mod == "PANEL_SHAPEKEYTOOLS_HOFACE":
             HoFace.drawHoFacePanel(self.layout, context)
+        if context.scene.ho_ShapekeyToolsPanel_Mod == "PANEL_SHAPEKEYTOOLS_HOBODY":
+            HoBody.drawHoBodyPanel(self.layout, context)
 
 cls = [ShapekeyTools]
 # endregion

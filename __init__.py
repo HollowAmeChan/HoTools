@@ -21,7 +21,7 @@ sys.path.append(py_lib_dir)
 sys.path.insert(0, os.path.join(py_lib_dir, "HotoolsPackage"))
 
 
-from . import VertexColorTools, ShapekeyTools, HoFace, BoneTools, AnimationTools, exIcon, VertexGroupTools,Exporter,NameMapping,UvTools,MeshTools,Checker,Rbf,ModTools,ModifierTools,HoPie, AttributeTools
+from . import VertexColorTools, ShapekeyTools, HoFace, HoBody, BoneTools, AnimationTools, exIcon, VertexGroupTools,Exporter,NameMapping,UvTools,MeshTools,Checker,Rbf,ModTools,ModifierTools,HoPie, AttributeTools
 from . import ProjectTools, ObjectTools, CurveTools
 from . import OmniNode, HoTab
 from .OmniNode import OmniNodeExtensionManage
@@ -447,6 +447,10 @@ class AddonPreference(bpy.types.AddonPreferences):
     hoTools_hoface_reference_dir: bpy.props.StringProperty(
         name="联调参考目录", subtype='DIR_PATH', default=HoFace.launch.default_path("reference"),
         description="可选，本机包含 bank.json 和 samples.bin 的联调目录。留空时使用内置示例")  # type: ignore
+    hoTools_ui_hobody_expanded: BoolProperty(name='展开 HoBody', default=False)  # type: ignore
+    hoTools_hobody_studio_dir: bpy.props.StringProperty(
+        name="HoBodyStudio 目录", subtype='DIR_PATH', default=HoBody.launch.default_path(),
+        description="可选，本机 HoBodyStudio 自定义目录。留空时优先启动内置编译版本")  # type: ignore
     hoTools_ui_hotab_expanded: BoolProperty(name='展开 HoTab', default=False)  # type: ignore
     hoTools_ui_hopie_expanded: BoolProperty(name='展开 HoPie', default=False)  # type: ignore
     hoTools_ui_keymaps_expanded: BoolProperty(name='展开快捷键', default=True)  # type: ignore
@@ -634,6 +638,8 @@ class AddonPreference(bpy.types.AddonPreferences):
         _draw_module_box(left, self, 'hoTools_ui_omninode_expanded', 'OmniNode', 'hoTools_OmniNodeFeatures_enable', draw_omninode)
         _draw_module_box(right, self, 'hoTools_ui_hoface_expanded', 'HoFace · 本机工具',
                          draw_content=lambda area: HoFace.launch.draw_preferences(area, self))
+        _draw_module_box(right, self, 'hoTools_ui_hobody_expanded', 'HoBody · 本机工具',
+                         draw_content=lambda area: HoBody.launch.draw_preferences(area, self))
         _draw_module_box(left, self, 'hoTools_ui_hotab_expanded', 'HoTab', 'hoTools_enableHoTab')
         _draw_module_box(left, self, 'hoTools_ui_hopie_expanded', 'HoPie', draw_content=draw_hopie)
         left.box().prop(self, 'hoTools_enableQuickModifiers')
@@ -670,6 +676,7 @@ def register():
     VertexGroupTools.register()
     ShapekeyTools.register()
     HoFace.register()
+    HoBody.register()
     ModifierTools.register()
     BoneTools.register()
     AnimationTools.register()
@@ -713,6 +720,7 @@ def unregister():
     AttributeTools.unregister()
     VertexGroupTools.unregister()
     ShapekeyTools.unregister()
+    HoBody.unregister()
     HoFace.unregister()
     BoneTools.unregister()
     AnimationTools.unregister()
