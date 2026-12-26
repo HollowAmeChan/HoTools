@@ -281,3 +281,91 @@ def draw_mesh_wire(
         ),
         modal,
     )
+
+
+def _viewport_size(region_size=None):
+    if region_size is not None:
+        return tuple(region_size)
+    vp = gpu.state.viewport_get()
+    if len(vp) >= 4 and vp[2] > 0 and vp[3] > 0:
+        return (vp[2], vp[3])
+    return gpu.state.scissor_get()[2:]
+
+
+def draw_3d_lines(
+    coords,
+    color,
+    width=1.5,
+    depth_test="LESS_EQUAL",
+    pairs=True,
+    region_size=None,
+):
+    """Draw 3D lines with polyline width and configurable depth testing."""
+    if not coords or len(coords) < 2:
+        return
+    if pairs:
+        indices = [(i, i + 1) for i in range(0, len(coords) - 1, 2)]
+    else:
+        indices = [(i, i + 1) for i in range(len(coords) - 1)]
+    if not indices:
+        return
+
+    shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")
+    prev_blend = gpu.state.blend_get()
+    prev_depth = gpu.state.depth_test_get()
+    prev_mask = gpu.state.depth_mask_get()
+    try:
+        gpu.state.blend_set("ALPHA")
+        gpu.state.depth_test_set(depth_test)
+        gpu.state.depth_mask_set(False)
+        shader.bind()
+        shader.uniform_float("color", color)
+        shader.uniform_float("lineWidth", float(width))
+        shader.uniform_float("viewportSize", _viewport_size(region_size))
+        batch = batch_for_shader(shader, "LINES", {"pos": coords}, indices=indices)
+        batch.draw(shader)
+    finally:
+        gpu.state.depth_mask_set(prev_mask)
+        gpu.state.depth_test_set(prev_depth)
+        gpu.state.blend_set(prev_blend)
+
+
+def draw_3d_polygons(
+    polygons,
+    fill_color=None,
+    line_color=None,
+    line_width=1.5,
+    depth_test="LESS_EQUAL",
+    depth_mask=False,
+    region_size=None,
+):
+    """Draw translucent 3D polygons and optional outlines with depth testing."""
+    if not polygons:
+        return
+    if fill_color is not None:
+        tri_coords = polygon_triangles(polygons)
+        if tri_coords:
+            shader = gpu.shader.from_builtin("UNIFORM_COLOR")
+            prev_blend = gpu.state.blend_get()
+            prev_depth = gpu.state.depth_test_get()
+            prev_mask = gpu.state.depth_mask_get()
+            try:
+                gpu.state.blend_set("ALPHA")
+                gpu.state.depth_test_set(depth_test)
+                gpu.state.depth_mask_set(depth_mask)
+                shader.bind()
+                shader.uniform_float("color", fill_color)
+                batch_for_shader(shader, "TRIS", {"pos": tri_coords}).draw(shader)
+            finally:
+                gpu.state.depth_mask_set(prev_mask)
+                gpu.state.depth_test_set(prev_depth)
+                gpu.state.blend_set(prev_blend)
+    if line_color is not None:
+        draw_3d_lines(
+            polygon_lines(polygons),
+            line_color,
+            width=line_width,
+            depth_test=depth_test,
+            pairs=True,
+            region_size=region_size,
+        )

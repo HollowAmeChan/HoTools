@@ -1,10 +1,81 @@
 """Shared 2D HUD text helpers for modal HoTools operators."""
 
+import math
+
 import blf
 
 
 DEFAULT_KEY_COLOR = (1.0, 0.85, 0.2, 1.0)
 DEFAULT_VALUE_COLOR = (1.0, 1.0, 1.0, 1.0)
+
+
+def viewport_safe_rect(area, region):
+    """Return ``(left, bottom, right, top)`` inside ``region`` clear of UI chrome."""
+    left, bottom, right, top = 0.0, 0.0, float(region.width), float(region.height)
+    if area is None:
+        return left, bottom, right, top
+    for item in area.regions:
+        if item.width <= 1 or item.height <= 1:
+            continue
+        if item.type == "UI":
+            right = min(right, float(item.x - region.x))
+        elif item.type == "TOOLS":
+            left = max(left, float(item.x + item.width - region.x))
+        elif item.type in {"HEADER", "TOOL_HEADER", "ASSET_SHELF", "ASSET_SHELF_HEADER"}:
+            if item.y + item.height * 0.5 > region.y + region.height * 0.5:
+                top = min(top, float(item.y - region.y))
+            else:
+                bottom = max(bottom, float(item.y + item.height - region.y))
+    return left, bottom, right, top
+
+
+def draw_hud_backdrop(
+    x,
+    y,
+    width,
+    height,
+    color=(0.02, 0.025, 0.038, 0.80),
+    border_color=(0.45, 0.58, 0.72, 0.35),
+    radius=7.0,
+):
+    """Draw a rounded translucent 2D backdrop rectangle for HUD panels."""
+    if width <= 0.0 or height <= 0.0:
+        return
+    import gpu
+    from gpu_extras.batch import batch_for_shader
+    r = max(0.0, min(float(radius), width * 0.5, height * 0.5))
+    corners = (
+        (x + r, y + r),
+        (x + width - r, y + r),
+        (x + width - r, y + height - r),
+        (x + r, y + height - r),
+    )
+    verts = []
+    for idx, (cx, cy) in enumerate(corners):
+        for step in range(5):
+            theta = math.pi * (idx * 0.5 + step * 0.125 + 1.0)
+            verts.append((cx + r * math.cos(theta), cy + r * math.sin(theta), 0.0))
+
+    prev_blend = gpu.state.blend_get()
+    prev_depth = gpu.state.depth_test_get()
+    try:
+        gpu.state.blend_set("ALPHA")
+        gpu.state.depth_test_set("NONE")
+        shader = gpu.shader.from_builtin("UNIFORM_COLOR")
+        shader.bind()
+        shader.uniform_float("color", _rgba(color))
+        tri_indices = [(0, i, i + 1) for i in range(1, len(verts) - 1)]
+        batch_for_shader(shader, "TRIS", {"pos": verts}, indices=tri_indices).draw(shader)
+        if border_color is not None:
+            loop = verts + [verts[0]]
+            line_indices = [(i, i + 1) for i in range(len(verts))]
+            shader.uniform_float("color", _rgba(border_color))
+            gpu.state.line_width_set(1.0)
+            batch_for_shader(shader, "LINES", {"pos": loop}, indices=line_indices).draw(shader)
+    finally:
+        gpu.state.line_width_set(1.0)
+        gpu.state.blend_set(prev_blend)
+        gpu.state.depth_test_set(prev_depth)
 
 
 def _rgba(color):
