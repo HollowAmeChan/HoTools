@@ -6,9 +6,9 @@ HoBodyStudio 将不同追踪来源统一到 Humanoid 的 T-Pose 世界空间增�
 
 > [!NOTE]
 > **版本范围**
-> `v20261226-133505` 的 Blender 4.5 安装包包含 HoBody 接收端，未附 `HoBodyStudio.exe`。已有 `hobody.record` v1 录制时，Blender 可直接烘焙，无需启动 Studio。
+> `v20261226-154933` 的 Blender 4.5 安装包包含 HoBody 接收端，未附 `HoBodyStudio.exe`。已有 `hobody.record` v1 录制时，Blender 可直接烘焙，无需启动 Studio。
 
-**独立程序**　Windows x64 上使用 .NET 10 SDK，在[同版本源码](https://github.com/HollowAmeChan/HoTools/tree/v20261226-133505)根目录运行 `python tools/build_hobody_studio.py`。脚本构建并自测，输出到源码目录下的 `HoBody/runtime/win-x64`。在 **HoBody · 本机工具** 指定这个目录。运行时需要 .NET 10 桌面运行时。设备输入另见[桥接程序说明](https://github.com/HollowAmeChan/HoTools/blob/v20261226-133505/_native/HoBodyStudio/bridges/README.md)。
+**独立程序**　Windows x64 上使用 .NET 10 SDK，在[同版本源码](https://github.com/HollowAmeChan/HoTools/tree/v20261226-154933)根目录运行 `python tools/build_hobody_studio.py`。脚本构建并自测，输出到源码目录下的 `HoBody/runtime/win-x64`。在 **HoBody · 本机工具** 指定这个目录。运行时需要 .NET 10 桌面运行时。设备输入另见[桥接程序说明](../../_native/HoBodyStudio/bridges/README.md)。
 
 ## Studio 输入与校准
 

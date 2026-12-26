@@ -90,13 +90,18 @@ def parse_inventory(text: str, kind: str, source="<markdown>", *, seen=None) -> 
         anchor = _ANCHOR.match(label)
         if anchor:
             label = label[anchor.end():].strip()
+        permalink = _LINK.fullmatch(key)
+        if permalink:
+            key = permalink.group(1)
         if key.startswith("`") and key.endswith("`"):
             key = key[1:-1]
         if not identifier.fullmatch(key):
             fail(f"无效 bl_idname {key!r}")
         if key in seen:
             fail(f"重复 bl_idname {key}，首次出现于 {seen[key]}")
-        if anchor and anchor.group(2) != key:
+        if permalink and permalink.group(2) != "#" + key.lower():
+            fail(f"{key} 的行链接应指向小写锚点")
+        if anchor and anchor.group(2) != key.lower():
             fail(f"行锚点 {anchor.group(2)!r} 与 {key} 不一致")
         if not label or "<a " in label or "</a>" in label:
             fail(f"{key} 的名称或锚点无效")

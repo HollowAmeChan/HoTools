@@ -14,7 +14,7 @@ HoTools 的动画工具维护已有 Action 和 Blender 刚体约束。**形态�
 | [HoFace · 实时接收](3-HoFace.md) | HoFaceStudio 已求值的表情权重 | 在指定网格预览同名键，实时接收不生成 Action |
 | [HoBody · 全身动捕](4-HoBody.md) | VMC、PICO24、六点追踪、录制文件 | 实时重定向，或生成骨架 Action 与可选形态键 Action |
 
-Blender 4.5 发行包 `v20261226-133505` 随附 HoFace 表情联调程序与 HoBody 接收端。HoFaceStudio、HoBodyStudio 均需单独部署。
+Blender 4.5 发行包 `v20261226-154933` 随附 HoFace 表情联调程序与 HoBody 接收端。HoFaceStudio、HoBodyStudio 均需单独部署。
 
 ## 角色交付
 

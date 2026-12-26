@@ -2,12 +2,12 @@
 
 [插件首页](../README.md) · [更新记录](00-开始使用/版本更新.md) · [安装与兼容性](00-开始使用/安装与更新.md) · [快捷键与饼菜单](00-开始使用/快捷键与饼菜单.md) · [样例工程](00-开始使用/练习文件.md)
 
-**Blender 4.5.8 LTS · Windows x64**　功能基线为 [v20261226-133505](https://github.com/HollowAmeChan/HoTools/releases/tag/v20261226-133505)。发布包提供 HoFace 和 HoBody 接收端。Physics World、HoBodyStudio、HoFaceStudio 和 Unity 工具各自安装。
+**Blender 4.5.8 LTS · Windows x64**　功能基线为 [v20261226-154933](https://github.com/HollowAmeChan/HoTools/releases/tag/v20261226-154933)。发布包提供 HoFace 和 HoBody 接收端。Physics World、HoBodyStudio、HoFaceStudio 和 Unity 工具各自安装。
 
 | 按标识查找 | 随包 | 独立扩展 | 入口 |
 | --- | ---: | ---: | --- |
 | Blender 操作 | 433 | 15 | [操作索引](00-开始使用/操作索引.md) · [`ho.mesh_flatten`](00-开始使用/操作索引.md#ho.mesh_flatten) |
-| OmniNode 节点 | 219 | 56 | [内置清单](20-OmniNode/节点参考/内置节点清单.md) · [物理清单](20-OmniNode/节点参考/物理扩展节点清单.md) |
+| OmniNode 节点 | 219 | 56 | [内置清单](20-OmniNode/节点参考/内置节点清单.md) · [物理清单](20-OmniNode/节点参考/物理扩展节点清单.md) · [`HO_OmniNode_GroupNode`](20-OmniNode/节点参考/内置节点清单.md#ho_omninode_groupnode) |
 
 ## 近期能力
 

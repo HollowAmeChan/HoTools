@@ -43,7 +43,9 @@ class ManualLookup(unittest.TestCase):
         for term in ("bpy.ops.ho.mesh_flatten()", "HO_OmniNode_GroupNode", "HO_OmniNode_physicsObjectScope"):
             with self.subTest(term=term):
                 key = term.removeprefix("bpy.ops.").removesuffix("()")
-                self.assertTrue(search(term, 1)[0]["path"].endswith("#" + key))
+                result = search(term, 1)[0]
+                self.assertTrue(result["path"].endswith("#" + key.lower()))
+                self.assertEqual(result["id"], key)
 
     def test_user_terms_find_reference_not_search_instructions(self):
         self.assertIn("形态键镜像", search("Shape Key 镜像", 1)[0]["title"])

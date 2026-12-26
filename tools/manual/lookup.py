@@ -53,7 +53,7 @@ def search(query: str, limit: int = 8) -> list[dict]:
             content = normal(textline)
             if not content:
                 continue
-            exact_id = mark and mark[1] == text
+            exact_id = mark and mark[1] == text.lower()
             if exact_id:
                 score = 1000
             elif needle in content:
@@ -73,6 +73,8 @@ def search(query: str, limit: int = 8) -> list[dict]:
             if key:
                 href += "#" + key
             hit = dict(path=href, line=line_no, title=title, section=heading, text=textline[:200])
+            if mark and (identifier := re.search(r"\[`([^`]+)`\]\(#", source)):
+                hit["id"] = identifier[1]
             if href not in hits or score > hits[href][0]:
                 hits[href] = (score, hit)
     return [item for _, item in sorted(hits.values(), key=lambda h: -h[0])[:limit]]

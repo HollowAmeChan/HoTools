@@ -34,7 +34,7 @@ NODES = """# 内置节点清单
 | 菜单名称 | bl_idname | 作用 |
 | :--- | --- | ---: |
 | 创建UV层 | `HO_OmniNode_UV` | 创建层 |
-| <a name="HO_OmniNode_uv"></a>创建UV层 | `HO_OmniNode_uv` | 返回引用 |
+| <a name="ho_omninode_uv"></a>创建UV层 | `HO_OmniNode_uv` | 返回引用 |
 """
 
 
@@ -49,6 +49,12 @@ class InventoryTests(unittest.TestCase):
         rows = parse_inventory(NODES.replace("返回引用", r"输入 \| 输出"), "nodes")
         self.assertEqual([r.id for r in rows], ["HO_OmniNode_UV", "HO_OmniNode_uv"])
         self.assertEqual(rows[1][1:], ("创建UV层", "自定义 → 示例 → 数学", "输入 | 输出"))
+
+    def test_github_anchor_lowercase_preserves_blender_id(self):
+        page = NODES.replace("`HO_OmniNode_uv`", "[`HO_OmniNode_uv`](#ho_omninode_uv)")
+        self.assertEqual(parse_inventory(page, "nodes")[1].id, "HO_OmniNode_uv")
+        with self.assertRaisesRegex(ValueError, "行链接"):
+            parse_inventory(page.replace("#ho_omninode_uv", "#wrong"), "nodes")
 
     def test_invalid_rows_report_source_and_line(self):
         for bad in (

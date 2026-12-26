@@ -38,7 +38,7 @@ def inspect(files: set[str], pages: dict[str, str]) -> tuple[list[str], int]:
     count = 0
     folders = {str(p) for f in files for p in PurePosixPath(f).parents}
     for name, text in pages.items():
-        marks = MARK.findall(text)
+        marks = [value.lower() for value in MARK.findall(text)]
         anchors[name] = {heading_id(t) for t in HEADING.findall(text)} | set(marks)
         if len(marks) != len(set(marks)):
             problems.append(f"{name}: duplicate explicit anchor")
@@ -94,8 +94,12 @@ def main() -> int:
     problems, count = inspect(files, pages)
     tables = load_inventory(ROOT / DOCS)
     for kind, entries in tables.items():
-        anchors = MARK.findall(pages[DOCS + FILES[kind]])
-        if anchors != [e.id for e in entries]:
+        table = pages[DOCS + FILES[kind]]
+        anchors = MARK.findall(table)
+        for entry in entries:
+            if f"[`{entry.id}`](#{entry.id.lower()})" not in table:
+                problems.append(f"{FILES[kind]}: missing row link for {entry.id}")
+        if anchors != [e.id.lower() for e in entries]:
             problems.append(f"{FILES[kind]}: expected a matching anchor for each inventory ID in order")
     for f in sorted(files):
         if f.startswith(".agents/skills/") and f.endswith("/SKILL.md") and f not in pages["AGENTS.md"]:

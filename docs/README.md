@@ -26,7 +26,7 @@
 直接编辑 Markdown。目录首页使用 `index.md`，内部链接写相对路径并保留 `.md` 后缀。图片和动图放在 [images](../Documentation~/images/)，预览链接到原图。示例放在 [samples](../Documentation~/samples/)，保留下载链接。每页从上级目录可达，移动路径时同步核对外部引用与旧书签。
 
 - 新功能写清入口、上下文、输入与产物。跨端功能标明接收组件、数据如何生效，以及会覆盖什么。
-- [操作](../Documentation~/00-开始使用/操作索引.md)和[节点](../Documentation~/20-OmniNode/节点参考/index.md)清单里的行锚点与 `bl_idname` 完全一致。区分内置、独立扩展和开发版。
+- [操作](../Documentation~/00-开始使用/操作索引.md)和[节点](../Documentation~/20-OmniNode/节点参考/index.md)清单里的 `bl_idname` 保留原始大小写，行锚点和链接使用小写以匹配 GitHub。区分内置、独立扩展和开发版。
 - 查找工具直接读取当前检出的 Markdown。下列命令从仓库根运行，无需构建站点或安装 Python 第三方包。
 
 ```sh

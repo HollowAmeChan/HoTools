@@ -2,7 +2,7 @@
 
 [HoTools](../../README.md) · [功能索引](../index.md) · [生态工作流](../13-工作流/index.md) · [操作 ID](操作索引.md)
 
-**Blender 4.5.8 LTS / Windows x64 / Python 3.11**　本文档的发布基线为 [v20261226-133505](https://github.com/HollowAmeChan/HoTools/releases/tag/v20261226-133505)。同一插件版本号可对应多个构建，差异按发布标签记录。
+**Blender 4.5.8 LTS / Windows x64 / Python 3.11**　本文档的发布基线为 [v20261226-154933](https://github.com/HollowAmeChan/HoTools/releases/tag/v20261226-154933)。同一插件版本号可对应多个构建，差异按发布标签记录。
 
 | 参考 | 范围 |
 | --- | --- |
@@ -25,5 +25,5 @@
 ## 检索与引用
 
 - [操作索引](操作索引.md)、[内置节点](../20-OmniNode/节点参考/内置节点清单.md)与[物理扩展节点](../20-OmniNode/节点参考/物理扩展节点清单.md)按功能分组。用浏览器查找注册名或 `bl_idname`。例如 `bpy.ops.ho.mesh_flatten()` 对应 [`ho.mesh_flatten`](操作索引.md#ho.mesh_flatten)。
-- 分享某条操作或节点时，将 `#` 和完整 ID 加到清单地址末尾。节点 ID 区分大小写。图像点开可看原始尺寸，场景下载在[样例工程](练习文件.md)。
+- 分享单条操作或节点可右键复制表内 ID 链接。GitHub 锚点使用小写，Blender 调用保留原始大小写。图像点开可看原始尺寸，场景下载在[样例工程](练习文件.md)。
 - 本机检索从仓库根运行 `python tools/manual/lookup.py "Shape Key 镜像"`，可搜索术语、操作调用或节点，输出匹配小节和相对路径。

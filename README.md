@@ -41,7 +41,7 @@ HoTools 是一套 **Blender 角色制作工具**，覆盖绑定、服装修型�
 
 [操作索引][ops] · [内置节点][nodes] · [物理节点][physics-nodes] · [快捷键与饼菜单][keys] · [样例工程][examples]
 
-按 [Blender 4.5.8 的发布包][news]核对（2026-12-26），启用可选模块后共注册 **433 个操作、219 个节点**。Physics World 另增 **15 个操作、56 个节点**。按注册名或 `bl_idname` 查找对应表格，也可以直接引用 [`ho.mesh_flatten`](Documentation~/00-开始使用/操作索引.md#ho.mesh_flatten) 这类稳定锚点。
+[Blender 4.5.8 与 5.2.6 发布包][news]均已核对（2026-12-26），启用可选模块后共注册 **433 个操作、219 个节点**。Physics World 另增 **15 个操作、56 个节点**。按注册名或 `bl_idname` 查找对应表格，也可以直接引用 [`ho.mesh_flatten`](Documentation~/00-开始使用/操作索引.md#ho.mesh_flatten) 这类稳定锚点。
 
 - **[骨骼与权重][rig]**　[Twist / Fan][twist] 生成扭转和体积保持辅助骨，可同步分权与回收。骨链拆并、骨架同步、[顶点组检查][weights]和[人型动作预览][humanoid]用于验证蒙皮。
 - **[形态键][shape]**　按点序、世界位置或活动 UV 跨网格传递，支持局部编辑、镜像拆分、多物体同名联动、全键变基与 FBSF。
