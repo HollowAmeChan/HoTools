@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 433" width="480" height="433" role="img" aria-labelledby="title desc">
+  <title id="title">HoFBX 角色装配</title>
+  <desc id="desc">从 Blender 到 Unity 的四路 JSON。每行上方是来源与目标，下方是导出文件的后缀。</desc>
+  <defs>
+    <style>
+      text { font: 20px "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #edf2fa }
+      .head { font-size: 20px; font-weight: 650 }
+      .right { text-anchor: end }
+      .file { font: 600 19px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: currentColor }
+    </style>
+    <g id="row">
+      <rect width="448" height="80" rx="8" fill="#20252d" stroke="#3d4653"/>
+      <rect x="0" y="10" width="4" height="60" rx="2" fill="currentColor"/>
+      <path d="M178 25h40m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="178" cy="25" r="4" fill="currentColor"/>
+    </g>
+  </defs>
+  <rect width="480" height="433" rx="12" fill="#10141a"/>
+  <text x="18" y="37" class="head">HoTools · Blender</text>
+  <text x="462" y="37" class="head right">HoUnityTools · Unity</text>
+  <path d="M218 29h36m-7-7 7 7-7 7" fill="none" stroke="#70baff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <g transform="translate(16 60)" color="#72baff">
+    <use href="#row"/>
+    <text x="18" y="33">人型与 T-Pose</text>
+    <text x="430" y="33" class="right">Avatar</text>
+    <text x="18" y="63" class="file">_humanoid.json</text>
+  </g>
+  <g transform="translate(16 152)" color="#ffb963">
+    <use href="#row"/>
+    <text x="18" y="33">普通约束</text>
+    <text x="430" y="33" class="right" style="font-size:17px">Unity / HoAux Rig / VRC</text>
+    <text x="18" y="63" class="file">_constraint.json · v4</text>
+  </g>
+  <g transform="translate(16 244)" color="#5ad3b3">
+    <use href="#row"/>
+    <text x="18" y="33">骨骼集合</text>
+    <text x="430" y="33" class="right">HoBoneRenderer</text>
+    <text x="18" y="63" class="file">_collection.json</text>
+  </g>
+  <g transform="translate(16 336)" color="#c79dff">
+    <use href="#row"/>
+    <text x="18" y="33">关节姿态修型</text>
+    <text x="430" y="33" class="right">HoBsCorrective</text>
+    <text x="18" y="63" class="file">_bs_corrective.json · v5</text>
+  </g>
+</svg>

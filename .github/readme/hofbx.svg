@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 340" width="1080" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">HoFBX 角色装配 · Blender 到 Unity</title>
+  <desc id="desc">HoTools 将人型映射、普通约束、骨骼集合与姿态修型导出到 FBX 旁边的 HoFBX 目录。HoUnityTools 分别处理模型 Avatar 和场景组件。</desc>
+  <defs>
+    <pattern id="dots" x="0" y="0" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1.1" fill="#353e4a"/>
+    </pattern>
+    <style>
+      text { font: 21px "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #e5ebf4 }
+      .head { font-weight: 650; font-size: 22px; fill: #fbfcff }
+      .file { font: 600 19.5px "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+      .version { font: 600 18px "SFMono-Regular", Consolas, monospace; fill: #bdc8d8; text-anchor: end }
+      .stroke { fill: none; stroke: #e4eef9; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+      .node { fill: #20252d; stroke: #414a57; stroke-width: 1.5 }
+      .rows { fill: none; stroke: #37404d }
+    </style>
+    <g id="panel">
+      <rect class="node" width="300" height="256" rx="10"/>
+      <path d="M1 56V10Q1 1 10 1H290Q299 1 299 10V56Z" fill="currentColor"/>
+      <path class="rows" d="M1 56H299M1 106H299M1 156H299M1 206H299"/>
+    </g>
+    <g id="wire">
+      <path d="M0 0C31 0 33 28 64 28M364 28C395 28 397 0 428 0" stroke="currentColor" stroke-width="3" fill="none"/>
+      <g fill="currentColor" stroke="#11151b" stroke-width="2.5">
+        <circle r="8" cx="0" cy="0"/><circle r="8" cx="64" cy="28"/>
+        <circle r="8" cx="364" cy="28"/><circle r="8" cx="428" cy="0"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="1080" height="340" rx="14" fill="#10141a"/>
+  <rect width="1080" height="340" rx="14" fill="url(#dots)"/>
+  <g transform="translate(26 28)">
+    <use href="#panel" color="#2f435a"/>
+    <g transform="translate(21 15) scale(.68)">
+      <path fill="#5062ed" d="M20 1 37 10.4v18.9L20 39 3 29.3V10.4Z"/>
+      <path fill="#8597ff" d="m20 1 17 9.4-17 9.8L3 10.4Z"/>
+      <path fill="#3445c5" d="M20 20.2 37 10.4v18.9L20 39Z"/>
+      <path d="M10 12v15M30 12v15M10 19l10 5.7L30 19" stroke="white" stroke-width="4" fill="none"/>
+      <circle cx="30" cy="11" r="4.2" fill="#ff923f" stroke="white" stroke-width="1.4"/>
+    </g>
+    <text x="59" y="36" class="head">HoTools · Blender</text>
+    <text x="22" y="89">Humanoid 标记与 T-Pose</text>
+    <text x="22" y="139">普通辅助骨与 copyR</text>
+    <text x="22" y="189">骨骼集合与分组</text>
+    <text x="22" y="239">关节姿态与修型键</text>
+  </g>
+  <g transform="translate(390 56)">
+    <use href="#panel" color="#493d32"/>
+    <path class="stroke" d="M25 16H38L45 23V40H25ZM38 16V23H45M30 29H40M30 34H37"/>
+    <text x="59" y="36" class="head">HoFBX / JSON</text>
+    <text x="22" y="87" class="file">_humanoid.json</text>
+    <text x="22" y="137" class="file">_constraint.json</text>
+    <text x="278" y="137" class="version">v4</text>
+    <text x="22" y="187" class="file">_collection.json</text>
+    <text x="22" y="237" class="file">_bs_corrective.json</text>
+    <text x="278" y="237" class="version">v5</text>
+  </g>
+  <g transform="translate(754 28)">
+    <use href="#panel" color="#284741"/>
+    <path class="stroke" d="m22 22 12-6 12 6-12 6zM22 28l12 6 12-6M22 34l12 6 12-6"/>
+    <text x="59" y="36" class="head">HoUnityTools · Unity</text>
+    <text x="22" y="89">ModelImporter / Avatar</text>
+    <text x="22" y="139">Unity / HoAux Rig / VRC</text>
+    <text x="22" y="189">HoBoneRenderer</text>
+    <text x="22" y="239">HoBsCorrective</text>
+  </g>
+  <use href="#wire" x="326" y="109" color="#72baff"/>
+  <use href="#wire" x="326" y="159" color="#ffb963"/>
+  <use href="#wire" x="326" y="209" color="#5ad3b3"/>
+  <use href="#wire" x="326" y="259" color="#c79dff"/>
+</svg>
