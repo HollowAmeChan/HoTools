@@ -6,6 +6,10 @@ BoneTools/HumanoidDebug/animations/VRM/.installed.json
 !OmniNode/PhysicsWorld/rigid/test/assets/jolt_fracture_user_project.blend
 *~
 
+# Track only the manual and its published Blender examples.
+!/Documentation~/
+!/Documentation~/samples/*.blend
+
 # Local test, coverage, and static-analysis outputs. Test sources stay tracked.
 .pytest_cache/
 .mypy_cache/

@@ -5,3 +5,7 @@
 # 统一为 LF（C++/Python）与 CRLF（.bat/.ps1）。父仓若按自身规则改回 CRLF，
 # 两个仓库会一直互报“已修改”，因此这里明确设为不转换。
 /OmniNode/PhysicsWorld/** -text
+
+/Documentation~/**/*.md text eol=lf
+/Documentation~/samples/*.blend binary
+/Documentation~/images/** binary

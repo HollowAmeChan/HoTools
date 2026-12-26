@@ -1,11 +1,11 @@
 # HoTools
 
-**[下载插件][download]** · [功能索引][docs] · [工作流][flows] · [更新][news]
+**[下载插件][download]** · [功能手册][docs] · [生态工作流][flows] · [操作索引][ops] · [更新][news]
 
 HoTools 是一套 **Blender 角色制作工具**，覆盖绑定、服装修型、表情、动捕和节点自动化。通过 **HoFBX** 和 [HoUnityTools][unity]，Unity 可以复用 Blender 里定义的人型映射、辅助骨约束、骨骼集合和姿态修型。
 
 <p>
-<a href="https://hollowamechan.github.io/HotoolsDoc-Quartz/13-工作流/1-HoFBX角色装配">
+<a href="Documentation~/13-工作流/1-HoFBX角色装配.md">
   <picture>
     <source media="(max-width: 680px)" srcset=".github/readme/hofbx-compact.svg">
     <img width="100%" src=".github/readme/hofbx.svg" alt="HoFBX 角色装配。人型映射生成 Avatar，普通辅助骨与 copyR 生成约束，骨骼集合交给 HoBoneRenderer，姿态修型交给 HoBsCorrective。">
@@ -31,7 +31,7 @@ HoTools 是一套 **Blender 角色制作工具**，覆盖绑定、服装修型�
 | **[服装修型][clothes]**<br>RBF / KNN | RBF 用两套 Cage 的体型差适配衣物，BS 修型按关节姿态补偿蒙皮变形。Unity 的[服装装配工具][combine]可合并两副骨架，或保留独立层级并用约束跟随。 |
 | **[表情与面捕][facial]**<br>[HoFaceStudio][face-studio] | HoFace 从 BP 姿态烘焙相对形态键。Studio 将 VTS 输入算成权重发给 Blender，或转发原始参数给 Unity 编辑器联调。Unity / Warudo 角色用 Value 与 IR 规则驱动表情。 |
 | **[动作与相机][motion]**<br>HoBody | 从动捕录制或已有 Action 采样骨架与形态键，动作 FBX 复用主模型 Avatar。场景相机单独导出 `.hocamera`，在 Unity 生成 HoCameraAsset 与动画剪辑。 |
-| **[描边与贴图][outline]**<br>[lilToon-Ho][toon] | 顶点色 RGB 存描边方向，A 存宽度修正。保持三角划分、UV 和切线一致，着色器按切线基还原方向。岛 SDF、流向、ID 与遮蔽贴图独立输出。 |
+| **[描边与贴图][outline]**<br>[HoShader][shader-suite] | 顶点色 RGB 存描边方向，A 存宽度修正。保持三角划分、UV 和切线一致，着色器按切线基还原方向。岛 SDF、流向、ID 与遮蔽贴图独立输出。 |
 | **[动力学][simulation]**<br>[Physics World][physics] | Jolt 写回刚体增量变换。MC2、XPBD 可烘焙骨骼 Action 或网格 PC2，SpringBone VRM 可烘焙骨链动作。节点图与 PC2 在 Blender 中使用。 |
 | **[节点自动化][automation]**<br>OmniNode | 把网格、骨骼、材质和图像操作封装成子图，批量写回数据块、输出文件或传递跨帧状态。通过编译流程、运行追踪和计时定位实际执行的节点。 |
 
@@ -39,15 +39,15 @@ HoTools 是一套 **Blender 角色制作工具**，覆盖绑定、服装修型�
 
 ## Blender 工具索引
 
-[操作与节点][ops] · [快捷键与饼菜单][keys] · [样例工程][examples]
+[操作索引][ops] · [内置节点][nodes] · [物理节点][physics-nodes] · [快捷键与饼菜单][keys] · [样例工程][examples]
 
-按 [Blender 4.5.8 的发布包][news]核对（2026-12-26），启用可选模块后共注册 **433 个操作、219 个节点**。Physics World 另增 **15 个操作、56 个节点**。在文档中按 `Ctrl + K` 可搜名称、节点 ID 或完整调用，如 `bpy.ops.ho.mesh_flatten()`。
+按 [Blender 4.5.8 的发布包][news]核对（2026-12-26），启用可选模块后共注册 **433 个操作、219 个节点**。Physics World 另增 **15 个操作、56 个节点**。按注册名或 `bl_idname` 查找对应表格，也可以直接引用 [`ho.mesh_flatten`](Documentation~/00-开始使用/操作索引.md#ho.mesh_flatten) 这类稳定锚点。
 
 - **[骨骼与权重][rig]**　[Twist / Fan][twist] 生成扭转和体积保持辅助骨，可同步分权与回收。骨链拆并、骨架同步、[顶点组检查][weights]和[人型动作预览][humanoid]用于验证蒙皮。
 - **[形态键][shape]**　按点序、世界位置或活动 UV 跨网格传递，支持局部编辑、镜像拆分、多物体同名联动、全键变基与 FBSF。
 - **[网格与曲线][mesh]**　按环线或竖边重新分段，交互预览布线、滑切与补洞。另有布尔、曲线倒角和批量修改器工具。
 - **[UV 与烘焙][uv]**　UV 岛堆栈、直化、缝合边与辅助贴图。Cycles 分组烘焙可控制网格之间的遮挡关系、修改器求值与输出通道。
-- **[OmniNode][omni]**　按添加菜单查找[内置节点][nodes]和[物理扩展节点][physics-nodes]，可按节点名称、分类或 `bl_idname` 筛选。
+- **[OmniNode][omni]**　按添加菜单查找[内置节点][nodes]和[物理扩展节点][physics-nodes]，可按名称、分类或 `bl_idname` 定位。
 
 ## 安装与配套工具
 
@@ -60,13 +60,13 @@ HoTools 是一套 **Blender 角色制作工具**，覆盖绑定、服装修型�
 
 - **Blender 端**　常用入口在 3D 视图 `N → HoTools`、右键菜单和属性编辑器。OmniNode 在[插件偏好][prefs]中启用。[Physics World][physics] 单独安装，选择匹配的 Python 版本。
 - **采集与联调**　随包提供表情联调程序、HoFace 和 HoBody 接收端。[HoFaceStudio][face-studio] 与 [HoBodyStudio](_native/HoBodyStudio) 独立运行。后者可用 [构建脚本](tools/build_hobody_studio.py) 生成，详见[运行环境与路径][body]。
-- **Unity 端**　按需安装 [HoUnityTools][unity]。文档按 0.2.0 开发版核对，早期构建可能缺少部分导入选项。当前模型交付使用 HoFBX，[HoGLTF](https://github.com/HollowAmeChan/HoGLTF) 已退役，仅供历史参考。
+- **Unity 端**　[HoUnityTools 手册](https://github.com/HollowAmeChan/HoUnityTools/blob/master/Documentation~/index.md)列出装配、约束、动作和采集入口。角色与镜头进入 [HoShader 渲染与舞台](https://github.com/HollowAmeChan/HoShader/blob/main/Documentation~/integration.md) 后，由材质、相机和演出编排分别驱动。
 
 插件偏好显示 `version_info.json` 中的发布标签。同一个 `bl_info` 版本号可对应多个构建。**检查 HoTools 更新** 只查询版本，安装包需手动更新。[兼容性与回退][install] · [已知问题][issues]
 
 ## 交流与开发
 
-[空洞 Hollow · B 站视频](https://space.bilibili.com/60340452)　·　[QQ 交流群 1017402879](https://qm.qq.com/q/YkNEsTDQUG)　·　[文档仓库](https://github.com/HollowAmeChan/HotoolsDoc-Quartz)
+[空洞 Hollow · B 站视频](https://space.bilibili.com/60340452)　·　[QQ 交流群 1017402879](https://qm.qq.com/q/YkNEsTDQUG)　·　[手册源码](Documentation~/index.md)　·　[研发索引](docs/README.md)　·　[AI 技能](AGENTS.md)
 
 入群请填写自己的 B 站昵称。新功能演示、问题与建议集中在群内交流。
 
@@ -82,40 +82,40 @@ HoTools 是一套 **Blender 角色制作工具**，覆盖绑定、服装修型�
 
 [download]: https://github.com/HollowAmeChan/HoTools/releases/latest
 [unity]: https://github.com/HollowAmeChan/HoUnityTools
-[combine]: https://github.com/HollowAmeChan/HoUnityTools/blob/master/docs/guides/COMBINE_ARMATURE.md
-[toon]: https://github.com/HollowAmeChan/lilToon-Ho
+[combine]: https://github.com/HollowAmeChan/HoUnityTools/blob/master/Documentation~/rig.md
+[shader-suite]: https://github.com/HollowAmeChan/HoShader/blob/main/Documentation~/materials.md
 [physics]: https://github.com/HollowAmeChan/Hotools-Omninode-Physics/releases
 [face-studio]: https://github.com/HollowAmeChan/HoUnityTools/tree/master/Tools~/HoFaceStudio
-[docs]: https://hollowamechan.github.io/HotoolsDoc-Quartz/
-[news]: https://hollowamechan.github.io/HotoolsDoc-Quartz/00-开始使用/版本更新
-[flows]: https://hollowamechan.github.io/HotoolsDoc-Quartz/13-工作流/
-[ops]: https://hollowamechan.github.io/HotoolsDoc-Quartz/00-开始使用/操作索引
-[keys]: https://hollowamechan.github.io/HotoolsDoc-Quartz/00-开始使用/快捷键与饼菜单
-[examples]: https://hollowamechan.github.io/HotoolsDoc-Quartz/00-开始使用/练习文件
-[body]: https://hollowamechan.github.io/HotoolsDoc-Quartz/08-动画/4-HoBody
-[brush]: https://hollowamechan.github.io/HotoolsDoc-Quartz/01-杂项功能/雕刻笔刷
-[shader]: https://hollowamechan.github.io/HotoolsDoc-Quartz/00-开始使用/内置资源与节点搜索#hoshader-材质节点
-[face]: https://hollowamechan.github.io/HotoolsDoc-Quartz/08-动画/3-HoFace
-[pose]: https://hollowamechan.github.io/HotoolsDoc-Quartz/05-骨骼工具/2-骨骼操作#姿态衰减移动与镜像
-[anim]: https://hollowamechan.github.io/HotoolsDoc-Quartz/11-导出/5-人形动画
-[assembly]: https://hollowamechan.github.io/HotoolsDoc-Quartz/13-工作流/1-HoFBX角色装配
-[clothes]: https://hollowamechan.github.io/HotoolsDoc-Quartz/13-工作流/2-服装与修型
-[facial]: https://hollowamechan.github.io/HotoolsDoc-Quartz/13-工作流/3-HoFace表情与面捕
-[motion]: https://hollowamechan.github.io/HotoolsDoc-Quartz/13-工作流/4-动作与相机
-[outline]: https://hollowamechan.github.io/HotoolsDoc-Quartz/13-工作流/5-描边与贴图
-[simulation]: https://hollowamechan.github.io/HotoolsDoc-Quartz/13-工作流/6-模拟与缓存
-[automation]: https://hollowamechan.github.io/HotoolsDoc-Quartz/13-工作流/7-节点自动化
-[arm]: https://hollowamechan.github.io/HotoolsDoc-Quartz/05-骨骼工具/4-HoAux
-[rig]: https://hollowamechan.github.io/HotoolsDoc-Quartz/05-骨骼工具/
-[twist]: https://hollowamechan.github.io/HotoolsDoc-Quartz/05-骨骼工具/3-辅助骨
-[weights]: https://hollowamechan.github.io/HotoolsDoc-Quartz/03-顶点组/2-调试
-[humanoid]: https://hollowamechan.github.io/HotoolsDoc-Quartz/05-骨骼工具/7-人型动画调试与ARP
-[shape]: https://hollowamechan.github.io/HotoolsDoc-Quartz/04-形态键/
-[mesh]: https://hollowamechan.github.io/HotoolsDoc-Quartz/01-杂项功能/
-[uv]: https://hollowamechan.github.io/HotoolsDoc-Quartz/07-UV烘焙与图像/
-[omni]: https://hollowamechan.github.io/HotoolsDoc-Quartz/20-OmniNode/
-[nodes]: https://hollowamechan.github.io/HotoolsDoc-Quartz/20-OmniNode/节点参考/内置节点清单
-[physics-nodes]: https://hollowamechan.github.io/HotoolsDoc-Quartz/20-OmniNode/节点参考/物理扩展节点清单
-[prefs]: https://hollowamechan.github.io/HotoolsDoc-Quartz/00-开始使用/偏好设置与入口
-[install]: https://hollowamechan.github.io/HotoolsDoc-Quartz/00-开始使用/安装与更新
-[issues]: https://hollowamechan.github.io/HotoolsDoc-Quartz/00-开始使用/常见问题
+[docs]: Documentation~/index.md
+[news]: Documentation~/00-开始使用/版本更新.md
+[flows]: Documentation~/13-工作流/index.md
+[ops]: Documentation~/00-开始使用/操作索引.md
+[keys]: Documentation~/00-开始使用/快捷键与饼菜单.md
+[examples]: Documentation~/00-开始使用/练习文件.md
+[body]: Documentation~/08-动画/4-HoBody.md
+[brush]: Documentation~/01-杂项功能/雕刻笔刷.md
+[shader]: Documentation~/00-开始使用/内置资源与节点搜索.md#hoshader-材质节点
+[face]: Documentation~/08-动画/3-HoFace.md
+[pose]: Documentation~/05-骨骼工具/2-骨骼操作.md#姿态衰减移动与镜像
+[anim]: Documentation~/11-导出/5-人形动画.md
+[assembly]: Documentation~/13-工作流/1-HoFBX角色装配.md
+[clothes]: Documentation~/13-工作流/2-服装与修型.md
+[facial]: Documentation~/13-工作流/3-HoFace表情与面捕.md
+[motion]: Documentation~/13-工作流/4-动作与相机.md
+[outline]: Documentation~/13-工作流/5-描边与贴图.md
+[simulation]: Documentation~/13-工作流/6-模拟与缓存.md
+[automation]: Documentation~/13-工作流/7-节点自动化.md
+[arm]: Documentation~/05-骨骼工具/4-HoAux.md
+[rig]: Documentation~/05-骨骼工具/index.md
+[twist]: Documentation~/05-骨骼工具/3-辅助骨.md
+[weights]: Documentation~/03-顶点组/2-调试.md
+[humanoid]: Documentation~/05-骨骼工具/7-人型动画调试与ARP.md
+[shape]: Documentation~/04-形态键/index.md
+[mesh]: Documentation~/01-杂项功能/index.md
+[uv]: Documentation~/07-UV烘焙与图像/index.md
+[omni]: Documentation~/20-OmniNode/index.md
+[nodes]: Documentation~/20-OmniNode/节点参考/内置节点清单.md
+[physics-nodes]: Documentation~/20-OmniNode/节点参考/物理扩展节点清单.md
+[prefs]: Documentation~/00-开始使用/偏好设置与入口.md
+[install]: Documentation~/00-开始使用/安装与更新.md
+[issues]: Documentation~/00-开始使用/常见问题.md

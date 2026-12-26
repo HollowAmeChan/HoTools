@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
+from urllib.parse import quote
 import sys
 import zipfile
 
@@ -231,7 +232,7 @@ def validate_archive(
     other_abis = set(SUPPORTED_ABIS) - {abi}
     forbidden_roots = {
         ".git", ".github", ".agents", ".claude", ".research",
-        "_native", "_research", "tools",
+        "_native", "_research", "tools", "Documentation~", "docs", "AGENTS.md",
     }
     # 发布包只含插件自带的内置模块：物理世界与任何用户安装的扩展都不得出现在包里。
     # 扩展由 HoTools-Omninode-Physics 仓库自己的发布物提供。
@@ -308,6 +309,19 @@ def release_metadata(
     return (json.dumps(metadata, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
+def installed_readme(revision: str) -> bytes:
+    """Link to the matching revision without bundling the manual's media."""
+    base = "https://github.com/HollowAmeChan/HoTools/blob/" + quote(revision, safe="")
+    return (
+        "# HoTools\n\n"
+        f"[功能手册]({base}/Documentation~/index.md) · "
+        f"[生态工作流]({base}/Documentation~/13-工作流/index.md) · "
+        f"[操作索引]({base}/Documentation~/00-开始使用/操作索引.md)\n\n"
+        f"[仓库首页与配套工具]({base}/README.md) · "
+        "[发布记录](https://github.com/HollowAmeChan/HoTools/releases)\n"
+    ).encode("utf-8")
+
+
 def build_zip(
     repo_root: Path,
     output: Path,
@@ -344,6 +358,8 @@ def build_zip(
                         commit=commit,
                     ),
                 )
+            elif relative == PurePosixPath("README.md"):
+                archive.writestr(member, installed_readme(release_tag or commit or "main"))
             else:
                 archive.write(source, member)
         for member, data in preview.items():

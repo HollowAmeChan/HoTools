@@ -65,6 +65,26 @@ class ReleaseLfsTests(unittest.TestCase):
                 "HoTools-Humanoid-Animations-test-version.zip",
             )
 
+    def test_manual_stays_in_repo_and_installed_readme_links_to_tag(self):
+        for name in (
+            "README.md", "AGENTS.md", ".agents/skills/example/SKILL.md",
+            "docs/README.md", "Documentation~/index.md",
+            "Documentation~/images/demo.png", "Documentation~/samples/model.blend",
+        ):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("repository-only", encoding="utf-8")
+
+        BUILD.build_zip(self.root, self.output, "py311", version="123", release_tag="v123")
+        with zipfile.ZipFile(self.output) as archive:
+            paths = archive.namelist()
+            self.assertFalse(any(name.startswith((
+                "HoTools/Documentation~/", "HoTools/docs/", "HoTools/.agents/", "HoTools/AGENTS.md",
+            )) for name in paths))
+            readme = archive.read("HoTools/README.md").decode("utf-8")
+            self.assertIn("/blob/v123/Documentation~/index.md", readme)
+            self.assertNotIn("repository-only", readme)
+
     def test_unresolved_pointer_prevents_package_creation(self):
         for newline in (b"\n", b"\r\n"):
             with self.subTest(newline=newline):

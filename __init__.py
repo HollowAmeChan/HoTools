@@ -107,7 +107,7 @@ bl_info = {
     "blender": (4, 1, 0),
     "location": "View3D > Sidebar > HoTools",
     "description": "面向独立模型师、mod作者、动画创作者的巨型工具集。",
-    "doc_url": "https://hollowamechan.github.io/HotoolsDoc-Quartz/",
+    "doc_url": "https://github.com/HollowAmeChan/HoTools/blob/main/Documentation~/index.md",
     "support": "COMMUNITY",
     "warning": "",
     "category": "Mesh",

@@ -1,0 +1,4 @@
+interface:
+  display_name: "HoTools 功能与交付查询"
+  short_description: "查询 Blender 操作与节点，核对版本差异和跨端交付条件"
+  default_prompt: "使用 $hotools-reference 定位 HoTools 功能，核对版本、使用条件和下游接收组件，并附上对应手册链接。"

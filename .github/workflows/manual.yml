@@ -1,0 +1,32 @@
+name: Check HoTools manual
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          # Links use the entire Git index. Only Markdown, scripts and tests need blobs.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /README.md
+            /AGENTS.md
+            /.agents/skills/*/SKILL.md
+            /Documentation~/**/*.md
+            /docs/README.md
+            /tools/manual/*.py
+            /tests/test_manual*.py
+      - name: Validate references and Blender inventories
+        run: python3 -B -X utf8 tools/manual/check.py
+      - name: Check lookup and validation behavior
+        run: python3 -B -X utf8 -m unittest discover -s tests -p "test_manual*.py" -v

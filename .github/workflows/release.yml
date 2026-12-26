@@ -4,6 +4,16 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'Documentation~/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - '.agents/**'
+      - '.github/readme/**'
+      - 'tools/manual/**'
+      - 'tests/test_manual*.py'
+      - '.github/workflows/manual.yml'
   # 手动触发入口，方便只创建一次安装包发布，不必额外 push。
   workflow_dispatch:
 
@@ -49,6 +59,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check links in the release manual
+        run: python3 -B -X utf8 tools/manual/check.py
 
       # 本次提交的两个 ABI 共用同一套预览器。打包时会复验源码与各产物摘要。
       - uses: actions/download-artifact@v7
@@ -98,8 +111,10 @@ jobs:
             --release-name "$RELEASE_TITLE" --commit "$GITHUB_SHA"
 
           # GitHub 页面仍会自动显示源码压缩包；用户应下载这里上传的对应 Blender 版本 ZIP。
+          MANUAL="https://github.com/HollowAmeChan/HoTools/blob/$RELEASE_TAG/Documentation~"
           gh release create "$RELEASE_TAG" "$ZIP_45" "$ZIP_52" "$ANIMATION_ZIP" \
             --target "$GITHUB_SHA" \
-            --title "$RELEASE_TITLE"
+            --title "$RELEASE_TITLE" \
+            --notes "[功能手册]($MANUAL/index.md) · [生态工作流]($MANUAL/13-工作流/index.md) · [操作索引]($MANUAL/00-开始使用/操作索引.md)"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
