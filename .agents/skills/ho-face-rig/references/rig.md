@@ -8,7 +8,7 @@
 
 ## 每次绑定后必须实测镜像
 
-先在临时副本内验证，再对另存文件重开复测。脚本在后台独立进程中测试，不保存场景。使用项目实际 Blender 版本，当前 HoFace 清单已指定骨架和烘焙物体时可直接运行。
+先在临时副本内验证，再对另存文件重开复测。脚本在后台独立进程中测试，不保存场景。独立安装技能时，先在项目使用的 Blender 版本中安装对应的 HoTools 插件。当前 HoFace 清单已指定骨架和烘焙物体时可直接运行。
 
 ```powershell
 & $blender --background --factory-startup --disable-autoexec $blend --python-exit-code 1 --python "$skill/scripts/check_mirror.py"

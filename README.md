@@ -1,6 +1,6 @@
 # HoTools
 
-**[下载插件][download]** · [功能手册][docs] · [生态工作流][flows] · [操作索引][ops] · [更新][news]
+**[下载插件][download]** · [安装 AI 技能][skills] · [功能手册][docs] · [生态工作流][flows] · [操作索引][ops] · [更新][news]
 
 HoTools 是一套 **Blender 角色制作工具**，覆盖绑定、服装修型、表情、动捕和节点自动化。通过 **HoFBX** 和 [HoUnityTools][unity]，Unity 可以复用 Blender 里定义的人型映射、辅助骨约束、骨骼集合和姿态修型。
 
@@ -57,6 +57,8 @@ HoTools 是一套 **Blender 角色制作工具**，覆盖绑定、服装修型�
 | --- | --- |
 | 4.5 LTS · Python 3.11 | `Blender-4.5-py311.zip` |
 | 5.2 · Python 3.13 | `Blender-5.2-py313.zip` |
+
+**AI 技能**　在[同一发布页][download]下载 `HoTools-Skills-*.zip`，解压后将所需文件夹整个复制到项目的 `.agents/skills/`。选 `hotools-reference` 离线查询功能和操作 ID，选 `ho-face-rig` 制作表情并检查面捕。[安装与自检][skills]
 
 - **Blender 端**　常用入口在 3D 视图 `N → HoTools`、右键菜单和属性编辑器。OmniNode 在[插件偏好][prefs]中启用。[Physics World][physics] 单独安装，选择匹配的 Python 版本。
 - **采集与联调**　随包提供表情联调程序、HoFace 和 HoBody 接收端。[HoFaceStudio][face-studio] 与 [HoBodyStudio](_native/HoBodyStudio) 独立运行。后者可用 [构建脚本](tools/build_hobody_studio.py) 生成，详见[运行环境与路径][body]。
@@ -118,4 +120,5 @@ HoTools 是一套 **Blender 角色制作工具**，覆盖绑定、服装修型�
 [physics-nodes]: Documentation~/20-OmniNode/节点参考/物理扩展节点清单.md
 [prefs]: Documentation~/00-开始使用/偏好设置与入口.md
 [install]: Documentation~/00-开始使用/安装与更新.md
+[skills]: Documentation~/00-开始使用/安装与更新.md#ai-技能
 [issues]: Documentation~/00-开始使用/常见问题.md

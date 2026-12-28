@@ -9,7 +9,7 @@ on:
       - 'docs/**'
       - 'README.md'
       - 'AGENTS.md'
-      - '.agents/**'
+      - '.agents/skills/*/tests/**'
       - '.github/readme/**'
       - 'tools/manual/**'
       - 'tests/test_manual*.py'
@@ -69,7 +69,7 @@ jobs:
           name: hoface-preview-win-x64
           path: HoFace/runtime/
 
-      - name: Check install ZIP filters and preview provenance
+      - name: Check install ZIP filters, preview provenance and standalone skills
         run: python -m unittest discover -s tests -p "test_build_release_*.py"
 
       # 先恢复 LFS 对象缓存，再下载缺少的动画。普通代码更新无需重复下载整个动画库。
@@ -86,7 +86,7 @@ jobs:
           git lfs install --local
           git lfs pull --include="BoneTools/HumanoidDebug/animations/**" --exclude=""
 
-      - name: Create Blender install ZIP and release
+      - name: Publish Blender, animations and skills together
         run: |
           set -euo pipefail
 
@@ -97,6 +97,10 @@ jobs:
           ZIP_45="_dist/HoTools-${VERSION}-Blender-4.5-py311.zip"
           ZIP_52="_dist/HoTools-${VERSION}-Blender-5.2-py313.zip"
           ANIMATION_ZIP="_dist/HoTools-Humanoid-Animations-${VERSION}.zip"
+          SKILLS_ZIP="_dist/HoTools-Skills-${RELEASE_TAG}.zip"
+
+          python tools/build_skills.py --output "$SKILLS_ZIP" --tag "$RELEASE_TAG" --repository "$GITHUB_REPOSITORY"
+          SKILLS_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/${SKILLS_ZIP##*/}"
 
           # 动画独立发布，两套 Blender 安装包共用，用户按需下载。
           python tools/build_animation_zip.py --output "$ANIMATION_ZIP" --version "$VERSION"
@@ -112,9 +116,11 @@ jobs:
 
           # GitHub 页面仍会自动显示源码压缩包；用户应下载这里上传的对应 Blender 版本 ZIP。
           MANUAL="https://github.com/HollowAmeChan/HoTools/blob/$RELEASE_TAG/Documentation~"
-          gh release create "$RELEASE_TAG" "$ZIP_45" "$ZIP_52" "$ANIMATION_ZIP" \
+          gh release create "$RELEASE_TAG" "$ZIP_45" "$ZIP_52" "$ANIMATION_ZIP" "$SKILLS_ZIP" \
             --target "$GITHUB_SHA" \
             --title "$RELEASE_TITLE" \
-            --notes "[功能手册]($MANUAL/index.md) · [生态工作流]($MANUAL/13-工作流/index.md) · [操作索引]($MANUAL/00-开始使用/操作索引.md)"
+            --notes "[功能手册]($MANUAL/index.md) · [生态工作流]($MANUAL/13-工作流/index.md) · [操作索引]($MANUAL/00-开始使用/操作索引.md)
+
+          [下载 AI 技能]($SKILLS_URL) · 解压后将需要的技能文件夹复制到项目的 .agents/skills/。安装 Blender 插件请选对应版本的 Blender ZIP。"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

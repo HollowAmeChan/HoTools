@@ -103,7 +103,12 @@ def main():
     opts = ap.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     if not bpy.app.background or '--factory-startup' not in sys.argv:
         raise RuntimeError('Only run in an isolated Blender --background --factory-startup process')
-    root = Path(__file__).resolve().parents[4]
+    # A standalone copy of the skill uses the matching installed Blender add-on.
+    root = next((p.parent for p in Path(__file__).resolve().parents if p.name == '.agents'), None)
+    if not root or not (root / 'HoFace/__init__.py').is_file():
+        root = Path(bpy.utils.user_resource('SCRIPTS', path='addons')) / 'HoTools'
+    if not (root / 'HoFace/__init__.py').is_file():
+        raise RuntimeError('Install HoTools for this Blender version before checking mirror poses.')
     sys.path.insert(0, str(root))
     import HoFace
     from HoFace import bake, poses, symmetry

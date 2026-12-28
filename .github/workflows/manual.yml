@@ -23,11 +23,14 @@ jobs:
           git sparse-checkout set --no-cone --stdin <<'PATHS'
           /README.md
           /AGENTS.md
-          /.agents/skills/*/SKILL.md
+          /.agents/skills/
+          /Documentation~/LICENSE
           /Documentation~/**/*.md
           /docs/README.md
           /tools/manual/*.py
+          /tools/build_skills.py
           /tests/test_manual*.py
+          /tests/test_build_release_skills.py
           PATHS
           git fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
           git checkout --quiet --detach FETCH_HEAD
@@ -35,3 +38,5 @@ jobs:
         run: python3 -B -X utf8 tools/manual/check.py
       - name: Check lookup and validation behavior
         run: python3 -B -X utf8 -m unittest discover -s tests -p "test_manual*.py" -v
+      - name: Test each skill away from the checkout
+        run: python3 -B -X utf8 -m unittest discover -s tests -p "test_build_release_skills.py" -v

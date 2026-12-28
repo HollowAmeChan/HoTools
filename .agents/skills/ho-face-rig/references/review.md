@@ -45,10 +45,10 @@ Get-Content -Raw -LiteralPath (Join-Path $ready 'quality.json')
 
 场景中有多个头、旧版网格或隐藏的法线源时，用 `--mesh Body --mesh 眉` 这种方式逐个列出本次驱动的全部网格。省略时扫描当前场景。列出的每件都要有完整的 52 键。此选项只限定驱动对象，不隐藏其他物件，不改通道值。离线几何检查可用[采样与批测](batch-tools.md)的显式关项选项，录屏与数值对照要注明使用哪份输入。
 
-只打开已中性复位且各面部网格都带 52 个同名相对键的烘焙副本。`$blender` 为 Blender 可执行文件，`$copy` 为副本路径。需要带 libass、libx264 的 FFmpeg 和 ffprobe。已在 PATH 时可省略 `--ffmpeg-dir`。
+只打开已中性复位且各面部网格都带 52 个同名相对键的烘焙副本。`$blender` 为 Blender 可执行文件，`$copy` 为副本路径。`$ffmpegDir` 指向含 FFmpeg 和 ffprobe 的目录，FFmpeg 需支持 libass、libx264。已在 PATH 时可省略 `--ffmpeg-dir $ffmpegDir`。
 
 ```powershell
-& $blender -b --factory-startup --disable-autoexec $copy -t 4 --python-exit-code 1 -P $render -- $ready $output --view yujiu --size 384 --samples 8 --ffmpeg-dir 'D:\_SOFTWARE\VD streamer'
+& $blender -b --factory-startup --disable-autoexec $copy -t 4 --python-exit-code 1 -P $render -- $ready $output --view yujiu --size 384 --samples 8 --ffmpeg-dir $ffmpegDir
 ```
 
 `--view yujiu` 复用羽啾整脸机位和着色，可加 `--yaw 30`。要看接触局部可加 `--focus mouth` 或 `--focus eyes`。后两者仅在一次性渲染中隐藏对应遮挡物，不启用机位修形。加 `--height 396 --size 816` 可构图为横向特写。默认 CPU 和降噪。平涂材质先做同帧试渲，确认后可用 `--no-denoise` 保住线条，支持的设备可选 `--compute OPTIX`，仅影响后台进程。二次合成可用 `--crf 12`。其他角色用默认 `--view scene`，先在副本安排好相机。渲染保持场景当前帧，直接写入所有受控网格的键值。输出 `review.mp4` 烧录来源类别、零基视频帧号、相对秒、源行和状态。`review.csv` 关联到原始时间和采样偏差，`review.json` 记录网格、版本、哈希和解码验证结果。加 `--keep-frames` 可留无字幕 PNG。
@@ -79,7 +79,7 @@ Get-Content -Raw -LiteralPath (Join-Path $ready 'quality.json')
 
 ```powershell
 $compare = Join-Path $skill 'scripts\compare_reviews.py'
-python $compare $ready $before $after $newOut --left "调整前" --right "调整后" --ffmpeg-dir 'D:\_SOFTWARE\VD streamer'
+python $compare $ready $before $after $newOut --left "调整前" --right "调整后" --ffmpeg-dir $ffmpegDir
 ```
 
 4. 输出 `compare.mp4`、同帧的 52 项 `compare.csv` 和 `compare.json`。字幕下方只显示当前最大的几项，精确定位查 CSV。先看原疑帧和相邻帧，再把同一版跑回中性、03/04/06/08 与旧反例。记清什么修好了、哪些条件仍会穿、输入是否缺失。只交付用户需要看的对照，过程文件留在研究目录。

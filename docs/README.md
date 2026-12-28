@@ -36,7 +36,9 @@ python -B -X utf8 tools/manual/check.py
 python -B -X utf8 -m unittest discover -s tests -p "test_manual*.py"
 ```
 
-[文档检查](../.github/workflows/manual.yml)按 Git 跟踪的路径校验大小写、链接、目录可达性和清单结构，新增文件先纳入 Git。[发版流程](../.github/workflows/release.yml)跳过纯手册、技能和相关检查更新。插件发版时 Release 和安装包内的 README 指向同一标签的手册，正文、图像、示例与研发资料目录留在仓库。
+[文档检查](../.github/workflows/manual.yml)按 Git 跟踪的路径校验大小写、链接、目录可达性和清单结构，新增文件先纳入 Git。[发版流程](../.github/workflows/release.yml)跳过纯手册与技能测试更新。修改技能会触发发版。插件和动画沿用原安装方式，[技能 ZIP](../tools/build_skills.py) 独立附在同一发布页，含检索脚本、文字手册与原许可。图片、样例和源码链接固定到该次提交。
+
+本地验证时运行 `python -B -X utf8 tools/build_skills.py --tag local --output _dist/HoTools-Skills-local.zip` 和 `python -B -X utf8 -m unittest discover -s tests -p "test_build_release_skills.py" -v`。归档只读取 Git 已跟踪的技能文件和检索所需的手册。个人参考、面捕素材、测试和缓存保留在本地。安装后自检见[安装说明](../Documentation~/00-开始使用/安装与更新.md#ai-技能)。
 
 ## 运行时核对
 

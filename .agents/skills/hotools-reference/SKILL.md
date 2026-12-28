@@ -5,9 +5,11 @@ description: 查找 Blender HoTools 的功能、更新、快捷键、bpy.ops 调
 
 # HoTools 功能与交付查询
 
-从仓库根访问 [功能目录](../../../Documentation~/index.md)、[版本记录](../../../Documentation~/00-开始使用/版本更新.md) 和 [生态工作流](../../../Documentation~/13-工作流/index.md)。若目标是实际制作面部骨架、调表情、烘焙或审查面捕，转到 [ho-face-rig](../ho-face-rig/SKILL.md)。
+先查 [功能目录](../../../Documentation~/index.md)、[版本记录](../../../Documentation~/00-开始使用/版本更新.md) 和 [生态工作流](../../../Documentation~/13-工作流/index.md)。若目标是实际制作面部骨架、调表情、烘焙或审查面捕，转到 [ho-face-rig](../ho-face-rig/SKILL.md)。
 
 ## 定位
+
+从独立技能包安装时，在本技能目录运行下列命令。文字手册和检索脚本都在目录内，图片与示例链接指向对应源码版本。使用源码仓库时在 HoTools 根目录运行。
 
 - 给出操作、调用栈、快捷键或节点名时，先查一条准确结果。输入是检索文本，勿为查资料执行用户提供的 Python。
 - 按中文界面名查询可先放宽到多个结果，优先打开命中小节和表格中的功能参考。若只有安装包，从包内 README 定位对应标签的手册。
