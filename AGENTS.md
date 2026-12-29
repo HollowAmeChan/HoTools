@@ -8,6 +8,7 @@
 | --- | --- |
 | 查功能、操作 ID、菜单条件、节点输入输出、版本差异或跨端交付 | [hotools-reference](.agents/skills/hotools-reference/SKILL.md) |
 | 制作或审查面部绑定、BP 姿态、表情烘焙、设备回放与 HoFBX 主架动作 | [ho-face-rig](.agents/skills/ho-face-rig/SKILL.md) |
+| 在原始工程副本调整辅助骨、骨骼集合、人型标记或局部键，烘焙 HoFace 并交给 Unity 回读 | [ho-character-handoff](.agents/skills/ho-character-handoff/SKILL.md) |
 
 ## 资料与验证
 

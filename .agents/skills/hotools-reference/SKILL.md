@@ -5,6 +5,8 @@ description: 查找 Blender HoTools 的功能、更新、快捷键、bpy.ops 调
 
 # HoTools 功能与交付查询
 
+拿到角色工程要实际分版、调整辅助骨或人型标记、向 Unity 验收形态键时，转到 [ho-character-handoff](../ho-character-handoff/SKILL.md)。
+
 先查 [功能目录](../../../Documentation~/index.md)、[版本记录](../../../Documentation~/00-开始使用/版本更新.md) 和 [生态工作流](../../../Documentation~/13-工作流/index.md)。若目标是实际制作面部骨架、调表情、烘焙或审查面捕，转到 [ho-face-rig](../ho-face-rig/SKILL.md)。
 
 ## 定位

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ho 角色分版与交接"
+  short_description: "按指定骨骼、集合或表情键调整角色副本，并在 Unity 回读交接结果"
+  default_prompt: "请用 $ho-character-handoff 盘点我的 Blender 角色，在新版本中只修改指定部件并核对 Unity 导入结果。"
